@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기기 시험</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #fffdf9; --ink: #1d1b18; --sub: #6d675e; --line: #e2ddd3;
+    --accent: #0f6b5c; --accent-ink: #fff; --warn: #a2401c; --ok: #0f6b5c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --card: #1f1d1a; --ink: #ece8e0; --sub: #9a9388; --line: #34312c;
+            --accent: #4fc3ad; --accent-ink: #0c211d; --warn: #f0906a; --ok: #4fc3ad; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header span { color: var(--sub); font-size: 13px; }
+  header button { margin-left: auto; }
+  @media (max-width: 560px) { header { flex-wrap: wrap; } h1 { white-space: nowrap; } header span { order: 3; flex-basis: 100%; } }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+         padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .tab small { color: var(--sub); margin-left: 6px; }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tab[aria-selected="true"] small { color: inherit; opacity: .8; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 0 0 12px;
+       text-transform: uppercase; letter-spacing: .08em; }
+  dl { display: grid; grid-template-columns: 88px 1fr; gap: 4px 10px; margin: 0; }
+  dt { color: var(--sub); } dd { margin: 0; overflow-wrap: anywhere; }
+  .big { font-size: 40px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row { margin-top: 10px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); min-width: 160px; }
+  input[type=text], textarea, select {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  textarea { width: 100%; resize: vertical; min-height: 64px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .tab:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--sub); }
+  .pill.on { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  #log { font: 12.5px/1.6 var(--mono); max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  #log li { display: grid; grid-template-columns: 96px 72px 1fr; gap: 8px; border-top: 1px solid var(--line); padding: 3px 0; }
+  #log li:first-child { border-top: 0; }
+  #log .ms { text-align: right; } #log .slow { color: var(--warn); } #log .err { color: var(--warn); }
+  pre { font: 12.5px/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line);
+        border-radius: 8px; padding: 10px; margin: 6px 0 0; max-height: 200px; overflow: auto; white-space: pre-wrap; }
+  details + details { margin-top: 8px; }
+  summary { cursor: pointer; }
+  .empty { color: var(--sub); padding: 30px 0; text-align: center; }
+  #down { background: var(--warn); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  h3 { font-size: 18px; margin: 30px 0 12px; letter-spacing: -0.01em; }
+  h3 small { font-weight: 400; color: var(--sub); font-size: 13px; margin-left: 8px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; justify-content: center; }
+  .dpad button { padding: 0; font-size: 18px; }
+  .dpad .c { grid-column: 2; grid-row: 2; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 14px; }
+  .dpad .u { grid-column: 2; grid-row: 1; } .dpad .d { grid-column: 2; grid-row: 3; }
+  .dpad .l { grid-column: 1; grid-row: 2; } .dpad .r { grid-column: 3; grid-row: 2; }
+  .center { justify-content: center; }
+  #tv-code { max-width: 140px; font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+  .now { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: center; }
+  @media (max-width: 560px) { .now { grid-template-columns: 1fr; } }
+  .thumb { width: 240px; aspect-ratio: 16 / 9; flex: none; border-radius: 12px; background: var(--bg); border: 1px solid var(--line);
+           object-fit: cover; display: grid; place-items: center; color: var(--sub); font-size: 44px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .now h2 { margin-bottom: 6px; }
+  #n-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+  #n-artist { color: var(--sub); margin: 2px 0 0; min-height: 1.5em; }
+  .bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .bar time { font: 13px var(--mono); color: var(--sub); min-width: 40px; font-variant-numeric: tabular-nums; }
+  .bar time:last-child { text-align: right; }
+  .bar input { min-width: 0; }
+  .bar[hidden], [hidden] { display: none !important; }
+  a { color: var(--accent); }
+  .ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .ctl .main { min-width: 120px; font-size: 16px; padding: 10px 18px; }
+  .live { color: var(--warn); border-color: var(--warn); }
+  button[aria-busy="true"]::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: 8px;
+        border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+        vertical-align: -1px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  input[type=time] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+                     border-radius: 8px; padding: 7px 10px; }
+  .jobs { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; }
+  .jobs li { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 5px 0; }
+  .jobs li span:first-child { font-family: var(--mono); color: var(--sub); }
+  .jobs li span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+  .jobs button, .chip button { padding: 2px 8px; font-size: 12px; }
+  .chip { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .chip button { border: 0; border-radius: 0; padding: 6px 12px; font-size: 14px; }
+  .chip button + button { border-left: 1px solid var(--line); color: var(--sub); padding: 6px 9px; }
+  @media (prefers-reduced-motion: reduce) { button[aria-busy="true"]::before { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>기기 시험</h1>
+    <span>스피커 · 2초마다 상태 갱신 · <a href="/tv">Google TV 화면으로</a> · <a href="/lg">LG TV 화면으로</a> · <a href="/mcp">MCP 도구</a></span>
+    <button id="rescan">다시 찾기</button>
+  </header>
+
+  <div id="down" hidden>서버가 응답하지 않는다. 터미널에서 <code>uv run server.py</code> 가 돌고 있는지 확인한다.</div>
+
+  <h3>스피커 · Cast<small>포트 8009, 인증 없음</small></h3>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="none" class="empty" hidden>기기를 찾지 못했다. 같은 Wi-Fi 인지 확인하고 「다시 찾기」를 누른다.</div>
+
+  <div class="grid" id="panel" hidden>
+    <section class="wide now" aria-labelledby="n-h">
+      <div class="thumb" id="n-thumb" aria-hidden="true">♪</div>
+      <div>
+        <h2 id="n-h">지금 재생 중</h2>
+        <p id="n-title">재생 중인 것이 없다</p>
+        <p id="n-artist"></p>
+        <div class="bar" id="n-bar">
+          <time id="n-cur">0:00</time>
+          <input type="range" id="n-seek" min="0" max="100" step="1" value="0" aria-label="재생 위치">
+          <time id="n-dur">0:00</time>
+        </div>
+        <div class="ctl">
+          <button class="primary main" id="n-toggle" disabled>재생</button>
+          <button id="n-next" hidden>다음 곡</button>
+          <button data-media="stop" id="n-stop">정지</button>
+          <button id="quit">앱 끄기</button>
+          <span class="pill" id="n-state"></span>
+        </div>
+        <p class="hint" id="n-queue" hidden></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>상태</h2>
+      <dl>
+        <dt>연결</dt><dd id="s-conn"></dd>
+        <dt>모델</dt><dd id="s-model"></dd>
+        <dt>주소</dt><dd id="s-ip"></dd>
+        <dt>앱</dt><dd id="s-app"></dd>
+        <dt>재생</dt><dd id="s-player"></dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>볼륨</h2>
+      <div class="row"><span class="big" id="v-num">–</span><span class="pill" id="v-mute"></span></div>
+      <div class="row">
+        <input type="range" id="v-range" min="0" max="100" step="1" aria-label="볼륨">
+        <button id="v-toggle">음소거</button>
+      </div>
+      <p class="hint">끄는 동안에도 스피커에 따라간다. 스피커 본체에서 바꾼 값도 여기에 반영된다.</p>
+    </section>
+
+    <section>
+      <h2>주소로 재생</h2>
+      <form class="row" id="u-form">
+        <input type="text" id="u-url" placeholder="유튜브 링크나 오디오 파일 주소를 붙여 넣기" aria-label="재생할 주소" aria-describedby="u-hint" autocomplete="off" inputmode="url">
+        <button class="primary" id="u-play" type="submit">재생</button>
+        <button id="u-queue" type="button" title="지금 것을 끊지 않고 뒤에 붙인다">다음에 재생</button>
+      </form>
+      <p class="hint" id="u-hint">링크를 붙여 넣고 Enter 를 누르면 바로 재생한다. 유튜브는 2~3초 걸린다.</p>
+      <div class="row">
+        <select id="u-sample" aria-label="예시 주소">
+          <option value="">예시 고르기</option>
+          <option value="https://www.youtube.com/watch?v=jNQXAC9IVRw">유튜브 짧은 영상 (19초)</option>
+          <option value="https://ice1.somafm.com/groovesalad-128-mp3">SomaFM Groove Salad (라디오, mp3)</option>
+          <option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">SoundHelix Song 1 (mp3 파일)</option>
+          <option value="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4">Big Buck Bunny 10초 (mp4, TV 용)</option>
+        </select>
+      </div>
+    </section>
+
+    <section>
+      <h2>라디오 · 즐겨찾기</h2>
+      <div class="row" id="f-list"></div>
+      <form class="row" id="f-form">
+        <input type="text" id="f-name" placeholder="이름" aria-label="즐겨찾기 이름" autocomplete="off" style="flex:.6">
+        <button type="submit">위 주소를 즐겨찾기에 추가</button>
+      </form>
+      <p class="hint" id="f-hint">누르면 바로 재생한다. 직접 더한 것은 × 로 뺀다.</p>
+    </section>
+
+    <section>
+      <h2>말하기</h2>
+      <textarea id="t-text" aria-label="읽을 문장">TV 볼 시간이 5분 남았습니다.</textarea>
+      <div class="row">
+        <select id="t-voice" aria-label="목소리"><option value="">기본 목소리</option></select>
+        <button class="primary" id="t-say">스피커로 말하기</button>
+      </div>
+      <p class="hint">듣던 라디오나 음악이 있으면 말한 뒤 다시 튼다.</p>
+    </section>
+
+    <section class="wide">
+      <h2>예약</h2>
+      <form class="row" id="j-form">
+        <select id="j-action" aria-label="할 일" style="flex:.5">
+          <option value="play">라디오·즐겨찾기 재생</option>
+          <option value="stop">끄기</option>
+          <option value="say">말하기</option>
+        </select>
+        <input type="text" id="j-what" placeholder="방송국 이름 (예: KBS 클래식FM)" aria-label="틀 것이나 읽을 문장" autocomplete="off">
+        <input type="time" id="t-at" aria-label="시각">
+        <label class="hint" style="margin:0"><input type="checkbox" id="j-daily"> 매일</label>
+        <button class="primary" type="submit">예약</button>
+      </form>
+      <div class="row">
+        <span class="hint" style="margin:0">취침 타이머:</span>
+        <button type="button" data-sleep="15">15분 뒤 끄기</button>
+        <button type="button" data-sleep="30">30분 뒤 끄기</button>
+        <button type="button" data-sleep="60">1시간 뒤 끄기</button>
+      </div>
+      <ul id="t-jobs" class="jobs"></ul>
+      <p class="hint">예약은 파일에 남아 서버를 다시 켜도 유지된다. 그 시각에 이 서버가 켜져 있어야 실행된다.</p>
+      <p class="hint">구글 음성으로 음성 파일을 만들고, 스피커가 이 컴퓨터에서 그 파일을 가져가 재생한다.</p>
+    </section>
+
+    <section class="wide">
+      <h2>알람 · 타이머 · 블루투스 · 야간 모드</h2>
+      <div class="row"><button id="o-load">읽어 오기</button><span class="hint" style="margin:0">스피커에서 읽기만 한다. 바꾸는 것은 구글 홈 앱이나 말로 한다.</span></div>
+      <dl id="o-out" style="margin-top:10px" hidden></dl>
+    </section>
+
+    <section class="wide">
+      <h2>기기 정보 (로컬 설정 API, 읽기 전용)</h2>
+      <div class="row"><button id="i-load">읽어 오기</button><span class="hint" style="margin:0">토큰 없이 8443 포트에서 읽히는 것만 보여 준다.</span></div>
+      <div id="i-out" style="margin-top:10px"></div>
+    </section>
+
+  </div>
+
+  <h3>보낸 명령<small>2초를 넘기면 색이 바뀐다</small></h3>
+  <section>
+    <ul id="log"><li><span></span><span></span><span style="color:var(--sub)">아직 보낸 명령이 없다.</span></li></ul>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let devices = [], current = null, logEmpty = true, polling = false;
+
+async function api(path, body, label) {
+  const t = performance.now();
+  let ok = true, detail = "";
+  try {
+    const r = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { ok = false; detail = data.detail || r.status; }
+    $("down").hidden = true;
+    if (label) log(label, performance.now() - t, ok, detail);
+    return ok ? data : null;
+  } catch (e) {
+    $("down").hidden = false;
+    if (label) log(label, performance.now() - t, false, "서버가 응답하지 않는다");
+    return null;
+  }
+}
+
+function log(label, ms, ok, detail) {
+  const ul = $("log");
+  if (logEmpty) { ul.innerHTML = ""; logEmpty = false; }
+  const li = document.createElement("li");
+  const time = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+  const cells = [time, Math.round(ms) + " ms", ok ? label : label + " 실패: " + detail];
+  cells.forEach((text, i) => {
+    const s = document.createElement("span");
+    s.textContent = text;
+    if (i === 1) s.className = "ms" + (ms > 2000 ? " slow" : "");
+    if (i === 2 && !ok) s.className = "err";
+    li.appendChild(s);
+  });
+  ul.prepend(li);
+}
+
+const fmt = (s) => s == null || isNaN(s) ? "0:00" : Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const PLAYER = { PLAYING: "재생 중", PAUSED: "일시정지", BUFFERING: "불러오는 중", IDLE: "멈춤", UNKNOWN: "없음" };
+
+/* 사용자가 방금 바꾼 값은 잠깐 화면이 쥐고 있는다. 이미 날아가던 폴링 응답이나
+   스피커가 아직 반영하지 못한 상태가 슬라이더·버튼을 옛 값으로 되돌리지 못하게 한다. */
+const HOLD_MS = 3000;
+const hold = { volume: 0, muted: 0, player: 0, seek: 0 };
+const local = { volume: null, muted: null, player: null };
+const holding = (k) => performance.now() < hold[k];
+function setLocal(k, v) { local[k] = v; hold[k] = performance.now() + HOLD_MS; }
+
+let dragVol = false, dragSeek = false;
+const np = { id: null, pos: 0, dur: null, at: 0, playing: false, live: false, seekable: false };
+
+function effective(d) {
+  const e = { volume: d.volume, muted: d.muted, player: d.player };
+  for (const k of Object.keys(local)) {
+    if (!holding(k)) continue;
+    const server = k === "volume" ? Math.round((d.volume ?? 0) * 100) : d[k];
+    const mine = k === "volume" ? local.volume : local[k];
+    if (server === mine) { hold[k] = 0; continue; }   // 반영됐다
+    e[k] = k === "volume" ? mine / 100 : mine;
+  }
+  return e;
+}
+
+function render() {
+  $("none").hidden = devices.length > 0;
+  $("panel").hidden = devices.length === 0;
+  const tabs = $("tabs");
+  const names = devices.map((d) => d.id + d.name + (d.id === current)).join("|");
+  if (tabs.dataset.sig !== names) {
+    tabs.dataset.sig = names;
+    tabs.innerHTML = "";
+    for (const d of devices) {
+      const b = document.createElement("button");
+      b.className = "tab"; b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", d.id === current);
+      b.textContent = d.name;
+      const sm = document.createElement("small"); sm.textContent = d.model; b.appendChild(sm);
+      b.onclick = () => { current = d.id; $("i-out").innerHTML = ""; $("o-out").hidden = true; np.id = null; render(); };
+      tabs.appendChild(b);
+    }
+  }
+  const d = devices.find((x) => x.id === current);
+  if (!d) return;
+  const e = effective(d);
+
+  $("s-conn").innerHTML = "";
+  const pill = document.createElement("span");
+  pill.className = "pill " + (d.connected ? "on" : "off");
+  pill.textContent = d.connected ? "연결됨" : "연결 안 됨";
+  $("s-conn").appendChild(pill);
+  if (d.standby) { const p = document.createElement("span"); p.className = "pill"; p.textContent = "대기"; p.style.marginLeft = "6px"; $("s-conn").appendChild(p); }
+  $("s-model").textContent = d.model + " (" + d.type + ")";
+  $("s-ip").textContent = d.ip;
+  $("s-app").textContent = d.app || "없음";
+  $("s-player").textContent = PLAYER[e.player] || e.player || "없음";
+
+  if (d.volume != null) {
+    const v = dragVol || holding("volume") ? Math.round(e.volume * 100) : Math.round(d.volume * 100);
+    if (!dragVol) { $("v-num").textContent = v + "%"; $("v-range").value = v; }
+  }
+  $("v-mute").textContent = e.muted ? "음소거" : "소리 남";
+  $("v-mute").className = "pill " + (e.muted ? "off" : "on");
+  $("v-toggle").textContent = e.muted ? "음소거 풀기" : "음소거";
+
+  renderNow(d, e);
+}
+
+function renderNow(d, e) {
+  const has = d.player && d.player !== "UNKNOWN" && d.player !== "IDLE" && (d.title || d.content_id);
+  const live = has && !d.duration;
+  const state = e.player;
+  // 위치 기준점: 같은 곡이고 어긋남이 작으면 화면 추정을 유지해 막대가 튀지 않게 한다
+  const estimate = np.pos + (np.playing ? (performance.now() - np.at) / 1000 : 0);
+  const sameItem = np.id === d.content_id;
+  if (!sameItem || Math.abs(estimate - d.position) > 1.2 || (state === "PLAYING") !== np.playing) {
+    if (!holding("seek")) { np.pos = d.position || 0; np.at = performance.now(); }
+  }
+  np.id = d.content_id; np.dur = d.duration; np.live = live;
+  np.playing = state === "PLAYING";
+  np.seekable = !!d.can_seek && !live;
+
+  $("n-title").textContent = has ? (d.title || "제목 없음") : "재생 중인 것이 없다";
+  $("n-artist").textContent = has ? (d.artist || (d.app ? d.app : "")) : "주소를 붙여 넣고 재생해 보자";
+  const th = $("n-thumb");
+  const want = has ? d.thumbnail || "" : "";
+  if (th.dataset.src !== want) {
+    th.dataset.src = want; th.innerHTML = "";
+    if (want) { const im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = want;
+                im.onerror = () => { th.innerHTML = ""; th.textContent = "♪"; }; th.appendChild(im); }
+    else th.textContent = "♪";
+  }
+  const st = $("n-state");
+  st.textContent = live ? "실시간" : (PLAYER[state] || "없음");
+  st.className = "pill" + (live ? " live" : state === "PLAYING" ? " on" : "");
+  $("n-bar").hidden = !has || live;
+  const seek = $("n-seek");
+  if (d.duration) seek.max = Math.floor(d.duration);
+  seek.disabled = !np.seekable;
+  $("n-dur").textContent = fmt(d.duration);
+
+  const tg = $("n-toggle");
+  if (state === "PLAYING" || state === "BUFFERING") { tg.textContent = state === "BUFFERING" ? "불러오는 중" : "일시정지"; tg.dataset.act = "pause"; tg.disabled = state === "BUFFERING"; }
+  else if (state === "PAUSED") { tg.textContent = "이어서"; tg.dataset.act = "play"; tg.disabled = false; }
+  else { tg.textContent = "재생"; tg.dataset.act = ""; tg.disabled = true; }
+  $("n-stop").disabled = !has;
+  const q = has ? d.queue || [] : [];
+  $("n-next").hidden = q.length === 0;
+  $("n-queue").hidden = q.length === 0;
+  $("n-queue").textContent = q.length ? "다음: " + q.join(" → ") : "";
+  tick();
+}
+
+// 폴링 사이에도 막대가 흐르게 한다
+function tick() {
+  if (np.live || np.dur == null || dragSeek) return;
+  let p = np.pos + (np.playing ? (performance.now() - np.at) / 1000 : 0);
+  p = Math.max(0, Math.min(p, np.dur));
+  $("n-seek").value = Math.floor(p);
+  $("n-cur").textContent = fmt(p);
+}
+setInterval(tick, 250);
+
+async function refresh() {
+  if (polling) return;
+  polling = true;
+  try {
+    const data = await api("/api/devices");
+    if (!data) return;
+    devices = data;
+    if (!devices.find((d) => d.id === current)) {
+      current = (devices.find((d) => d.type === "audio") || devices[0] || {}).id || null;
+    }
+    render();
+  } finally { polling = false; }
+}
+
+// 볼륨: 끄는 동안 숫자가 바로 바뀌고, 150ms 간격으로 스피커에 보낸다(마지막 값은 반드시 보낸다)
+const range = $("v-range");
+let volTimer = null, volSending = false, volWanted = null, volLogged = false;
+async function pumpVolume(final) {
+  if (volSending || volWanted == null) return;
+  volSending = true;
+  const v = volWanted; volWanted = null;
+  const label = final ? `볼륨 ${v}%` : undefined;
+  await api(`/api/${current}/volume`, { level: v / 100 }, label);
+  volSending = false;
+  setLocal("volume", v);
+  if (volWanted != null) pumpVolume(final);
+}
+range.addEventListener("input", () => {
+  dragVol = true;
+  const v = Number(range.value);
+  $("v-num").textContent = v + "%";
+  setLocal("volume", v);
+  volWanted = v;
+  if (!volTimer) volTimer = setTimeout(() => { volTimer = null; pumpVolume(false); }, 150);
+});
+range.addEventListener("change", async () => {
+  clearTimeout(volTimer); volTimer = null;
+  volWanted = Number(range.value);
+  while (volSending) await new Promise((r) => setTimeout(r, 30));
+  await pumpVolume(true);
+  dragVol = false; setLocal("volume", Number(range.value));
+});
+
+$("v-toggle").onclick = async () => {
+  const d = devices.find((x) => x.id === current);
+  const want = !effective(d).muted;
+  setLocal("muted", want); render();
+  await api(`/api/${current}/mute`, { muted: want }, want ? "음소거" : "음소거 풀기");
+  setLocal("muted", want);
+};
+
+// 재생 위치
+const seekEl = $("n-seek");
+seekEl.addEventListener("input", () => { dragSeek = true; $("n-cur").textContent = fmt(Number(seekEl.value)); });
+seekEl.addEventListener("change", async () => {
+  const pos = Number(seekEl.value);
+  np.pos = pos; np.at = performance.now(); hold.seek = performance.now() + 2500;
+  dragSeek = false;
+  await api(`/api/${current}/seek`, { position: pos, paused: effective(devices.find((x) => x.id === current)).player === "PAUSED" }, `위치 ${fmt(pos)}`);
+  refresh();
+});
+
+$("n-toggle").onclick = async () => {
+  const act = $("n-toggle").dataset.act;
+  if (!act) return;
+  np.pos = np.pos + (np.playing ? (performance.now() - np.at) / 1000 : 0); np.at = performance.now();
+  setLocal("player", act === "pause" ? "PAUSED" : "PLAYING");
+  render();
+  await api(`/api/${current}/media`, { action: act }, act === "pause" ? "일시정지" : "이어서");
+  setLocal("player", act === "pause" ? "PAUSED" : "PLAYING");
+};
+$("n-stop").onclick = async () => {
+  await api(`/api/${current}/media`, { action: "stop" }, "정지");
+  hold.player = 0; refresh();
+};
+$("quit").onclick = async () => { await api(`/api/${current}/quit`, {}, "앱 끄기"); hold.player = 0; refresh(); };
+
+$("u-sample").onchange = (e) => { if (e.target.value) { $("u-url").value = e.target.value; $("u-url").focus(); } };
+async function playUrl(url, enqueue, title) {
+  const btn = $(enqueue ? "u-queue" : "u-play"), word = btn.textContent;
+  if (btn.getAttribute("aria-busy") === "true") return;
+  btn.setAttribute("aria-busy", "true"); btn.disabled = true; btn.textContent = "불러오는 중…";
+  $("u-hint").textContent = /youtu/.test(url) ? "유튜브에서 소리 주소를 찾는 중이다. 2~3초 걸린다." : "스피커에 보내는 중이다.";
+  const r = await api(`/api/${current}/play_url`, { url, title: title || null, enqueue }, enqueue ? "다음에 재생" : "주소 재생");
+  btn.removeAttribute("aria-busy"); btn.disabled = false; btn.textContent = word;
+  $("u-hint").textContent = !r ? "재생하지 못했다. 아래 「보낸 명령」에 이유가 있다."
+    : r.enqueued ? "대기열에 붙였다. 지금 것이 끝나면 이어서 나온다."
+    : "재생을 시작했다. 다른 링크를 붙여 넣고 Enter 를 누르면 바꿔 재생한다.";
+  hold.player = 0;
+  refresh();
+}
+$("u-form").onsubmit = (ev) => {
+  ev.preventDefault();
+  const url = $("u-url").value.trim();
+  if (!url) return $("u-url").focus();
+  playUrl(url, false);
+};
+$("u-queue").onclick = () => {
+  const url = $("u-url").value.trim();
+  if (!url) return $("u-url").focus();
+  playUrl(url, true);
+};
+$("n-next").onclick = async () => { await api(`/api/${current}/media`, { action: "next" }, "다음 곡"); hold.player = 0; refresh(); };
+
+async function playName(name) {
+  $("u-hint").textContent = "방송국 주소를 받아 스피커에 보내는 중이다.";
+  const r = await api(`/api/${current}/play_name`, { name }, name + " 재생");
+  $("u-hint").textContent = r ? name + " 재생을 시작했다." : "재생하지 못했다. 아래 「보낸 명령」에 이유가 있다.";
+  hold.player = 0;
+  refresh();
+}
+
+function renderFavs(list) {
+  const box = $("f-list");
+  box.innerHTML = "";
+  for (const f of list) {
+    const chip = document.createElement("span"); chip.className = "chip";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = f.name; b.title = f.url;
+    b.onclick = () => f.station ? playName(f.name) : ($("u-url").value = f.url, playUrl(f.url, false, f.name));
+    chip.appendChild(b);
+    if (!f.builtin) {
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "×";
+      x.setAttribute("aria-label", f.name + " 즐겨찾기에서 빼기");
+      x.onclick = async () => { const r = await api("/api/favorites/remove", { name: f.name }, "즐겨찾기 빼기"); if (r) renderFavs(r); };
+      chip.appendChild(x);
+    }
+    box.appendChild(chip);
+  }
+}
+$("f-form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const name = $("f-name").value.trim(), url = $("u-url").value.trim();
+  if (!url) return $("u-url").focus();
+  if (!name) return $("f-name").focus();
+  const r = await api("/api/favorites", { name, url }, "즐겨찾기 추가");
+  if (r) { renderFavs(r); $("f-name").value = ""; }
+};
+
+const JOB_WORD = { say: (j) => "말하기: " + j.text, play: (j) => "재생: " + j.name, stop: () => "끄기",
+                   volume: (j) => "볼륨 " + Math.round((j.level || 0) * 100) };
+async function loadJobs() {
+  const list = await api("/api/schedules");
+  const ul = $("t-jobs");
+  ul.innerHTML = "";
+  for (const j of list || []) {
+    const li = document.createElement("li");
+    const when = document.createElement("span"); when.textContent = (j.daily ? "매일 " : "") + j.when.slice(5, 16).replace("T", " ");
+    const text = document.createElement("span"); text.textContent = (JOB_WORD[j.action] || (() => j.action))(j) + (j.error ? " (" + j.error + ")" : "");
+    const st = document.createElement("span"); st.className = "pill" + (j.state === "대기" ? " on" : j.state === "실패" ? " off" : ""); st.textContent = j.state;
+    li.append(when, text, st);
+    if (j.state === "대기") {
+      const b = document.createElement("button"); b.textContent = "취소";
+      b.onclick = async () => { await api(`/api/schedules/${j.id}/cancel`, {}, "예약 취소"); loadJobs(); };
+      li.appendChild(b);
+    }
+    ul.appendChild(li);
+  }
+}
+const JOB_HINT = { play: "방송국 이름 (예: KBS 클래식FM)", stop: "(쓸 것 없음)", say: "읽을 문장" };
+$("j-action").onchange = () => { const a = $("j-action").value; $("j-what").placeholder = JOB_HINT[a]; $("j-what").disabled = a === "stop"; };
+$("j-form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const action = $("j-action").value, what = $("j-what").value.trim(), at = $("t-at").value;
+  if (action !== "stop" && !what) return $("j-what").focus();
+  if (!at) return $("t-at").focus();
+  const body = { action, at, daily: $("j-daily").checked };
+  if (action === "play") body.name = what;
+  if (action === "say") { body.text = what; body.voice = $("t-voice").value || null; }
+  await api(`/api/${current}/schedule`, body, `${at} 예약`);
+  loadJobs();
+};
+for (const b of document.querySelectorAll("[data-sleep]")) b.onclick = async () => {
+  await api(`/api/${current}/schedule`, { action: "stop", delay: Number(b.dataset.sleep) * 60 }, b.textContent);
+  loadJobs();
+};
+$("o-load").onclick = async () => {
+  const o = await api(`/api/${current}/overview`, undefined, "알람·블루투스 읽기");
+  const dl = $("o-out");
+  dl.innerHTML = ""; dl.hidden = !o;
+  if (!o) return;
+  const t = (s) => s ? s.slice(5, 16).replace("T", " ") : "?";
+  const list = (xs, f) => xs.length ? xs.map(f).join(", ") : "없음";
+  const nm = o.night_mode, w = (nm.windows || [])[0];
+  const rows = [
+    ["알람", list(o.alarms, (a) => t(a.when) + (a.label ? " " + a.label : "") + (a.repeat_days ? " (반복)" : ""))],
+    ["타이머", list(o.timers, (x) => t(x.when) + " 에 울림" + (x.minutes ? " (" + x.minutes + "분)" : "") + (x.label ? " " + x.label : ""))],
+    ["블루투스", (o.bluetooth.pairing_mode ? "페어링 모드 켜짐" : "페어링 모드 꺼짐") + " · 연결: " + list(o.bluetooth.connected, (x) => x) + " · 짝지은 기기: " + list(o.bluetooth.paired, (x) => x)],
+    ["야간 모드", (nm.enabled ? "켜짐" : "꺼짐") + (w ? ` · ${w.start_hour}시부터 ${w.length_hours}시간` : "") + ` · 방해 금지 ${nm.do_not_disturb ? "켜짐" : "꺼짐"}`],
+    ["이퀄라이저", `저음 ${o.equalizer.bass_db ?? "?"} dB · 고음 ${o.equalizer.treble_db ?? "?"} dB`],
+    ["알람 볼륨", (o.alarm_volume == null ? "?" : Math.round(o.alarm_volume * 100) + "%") + " · 알림 " + (o.notifications_enabled == null ? "?" : o.notifications_enabled ? "켜짐" : "꺼짐")],
+    ["스피커 그룹", list(o.groups, (x) => x)],
+    ["펌웨어", `${o.firmware || "?"} · 켜진 지 ${o.uptime_hours ?? "?"}시간 · Wi-Fi ${o.wifi || "?"}`],
+  ];
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    dl.append(dt, dd);
+  }
+};
+$("i-load").onclick = async () => {
+  const out = $("i-out");
+  out.textContent = "읽는 중…";
+  const data = await api(`/api/${current}/info`, undefined, "기기 정보 읽기");
+  out.innerHTML = "";
+  if (!data) return;
+  for (const [label, r] of Object.entries(data)) {
+    const det = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.textContent = label + "  ";
+    const p = document.createElement("span");
+    p.className = "pill " + (r.status === 200 ? "on" : "off");
+    p.textContent = r.status === 200 ? "읽힘 " + r.ms + " ms" : (r.status ? "거부 " + r.status : "응답 없음");
+    sum.appendChild(p);
+    const pre = document.createElement("pre");
+    pre.textContent = r.error || JSON.stringify(r.data, null, 2);
+    det.append(sum, pre);
+    out.appendChild(det);
+  }
+};
+
+(async () => {
+  const voices = await api("/api/voices");
+  for (const v of voices || []) {
+    const o = document.createElement("option"); o.value = v; o.textContent = v; $("t-voice").appendChild(o);
+  }
+  renderFavs(await api("/api/favorites") || []);
+  loadJobs();
+  setInterval(loadJobs, 15000);
+  await refresh();
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

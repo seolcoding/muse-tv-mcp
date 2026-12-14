@@ -1,0 +1,48 @@
+# Muse TV MCP
+
+> 맥 한 대에서 Nest Audio 스피커, Google TV 스틱, LG webOS TV 를 집 안 네트워크로 직접 다루는 서버. 웹 대시보드와 MCP 도구(Streamable HTTP, stdio)로 내놓는다. 파이썬은 `uv run` 으로만 실행한다. 대시보드와 MCP 주소에는 인증이 없다.
+
+설치 안내의 정본은 [docs/agent-setup.md](docs/agent-setup.md) 다. 아래는 순서 요약이다. 사실은 코드에서 확인한 것이다.
+
+## 설치 순서 요약
+
+1. 사전 확인: `uv --version`(필수), `which adb`(선택: 앱 관리, 자녀 제어, 앱별 시청 시간), `which tailscale`(선택: 다른 기기에서 붙을 때). 컴퓨터는 기기와 같은 공유기 네트워크에 있어야 한다.
+2. 실행(저장소 맨 위, 백그라운드): `uv run tvhub.py`. 기기 서버 `http://127.0.0.1:8765` 와 MCP `http://127.0.0.1:8766/mcp` 가 함께 뜬다. 뜨는 데 25초쯤 걸린다.
+3. 확인: `curl -s http://127.0.0.1:8765/api/hub/info`(주소와 도구 수), `curl -s http://127.0.0.1:8765/api/devices`(찾은 기기). 비면 `curl -s -X POST http://127.0.0.1:8765/api/rescan`. 기기 조작 API 는 이 맥에서만 열린다.
+4. MCP 등록: stdio 는 `uv run <저장소>/mcp/tvhub_mcp.py`, 또는 Streamable HTTP `http://127.0.0.1:8766/mcp`. 등록 명령과 JSON 은 [mcp/README.md](mcp/README.md).
+5. 처음 설정: `setup_status` → `setup_rescan` → `setup_remote_pair` → (선택) `setup_debug_mode`. 응답의 「다음에 할 일」 한 가지씩.
+6. 테일넷(선택, 사용자가 정한 뒤에만): `uv run tvhub.py tailscale`. 주소는 MCP `https://<기기>.<테일넷>.ts.net/mcp`, 대시보드 `https://<기기>.<테일넷>.ts.net:8444`. 421 이면 `TVHUB_MCP_HOSTS`. 끄기 `tailscale serve reset`. [docs/tailscale.md](docs/tailscale.md).
+7. ADB 를 쓰지 않게 하기: `POST /api/tv/adb/use` 에 `{"use": false}`, MCP 도구 `tv_debug_use`, `/mcp` 화면(`http://127.0.0.1:8765/mcp`)의 토글.
+8. 끝 확인: `setup_status` 가 준비됐다고 하고 `list_devices` 에 기기 상태가 나온다.
+
+## 사람에게 물어야 하는 것
+
+- TV 화면에 뜨는 6자리 리모컨 페어링 코드.
+- LG TV 화면에 뜨는 「허용」 창(TV 가 켜져 있어야 한다).
+- 스틱의 무선 디버깅 켜기(설정 → 시스템 → 개발자 옵션)와 그 화면의 포트·페어링 코드. 에이전트가 켤 수 없다.
+- 화면이나 소리가 바뀌는 시험(전원, 입력 전환, 앱 열기, 볼륨, 말하기)은 하기 전에 묻는다. 가족이 TV 를 보는 중일 수 있다. 시험 뒤에는 되돌린다.
+- `tailscale serve` 실행과 Tailscale ACL 변경.
+
+## 에이전트가 하면 안 되는 것
+
+- 사용법 카드(`mcp/ha_bridge.py`) 승인. 사람이 터미널에서 `uv run mcp/ha_bridge.py approve <카드 id>` 로 한다.
+- `test-ui/_secrets/` 내용, 토큰, 비밀번호를 읽어 보여 주거나 기록에 남기기.
+- 인터넷 공개(`tailscale funnel`).
+- `python`, `python3`, `pip`, `venv` 직접 호출.
+- 테일넷에 내주면 인증 없이 모든 MCP 도구(앱 막기 풀기, APK 설치 포함)가 열린다. 사용자에게 먼저 알린다.
+
+## 문서
+
+- [README.md](README.md): 주소와 포트, 환경 변수, 디버그 모드 유무 표, 폴더 구성, 보안 주의.
+- [docs/agent-setup.md](docs/agent-setup.md): 설치 안내 정본(서버 띄우기, 기기 연결, Home Assistant 다리, 확인).
+- [mcp/README.md](mcp/README.md): MCP 도구 표(정본), 등록 방법, 아직 없는 것.
+- [docs/tailscale.md](docs/tailscale.md): 테일넷으로 내주기, 인증 없음, ACL, 끄기.
+- [docs/muse-setup.md](docs/muse-setup.md): 뮤즈를 이 MCP 에 붙이기.
+- [docs/speaker-capabilities.md](docs/speaker-capabilities.md): 스피커가 내주는 기능의 실측.
+
+## Optional
+
+- [tvhub.py](tvhub.py): 통합 실행. `/api/hub/*` 와 `tailscale` 명령.
+- [test-ui/server.py](test-ui/server.py): 기기 서버와 `local_only` 접근 제한.
+- [mcp/tvhub_mcp.py](mcp/tvhub_mcp.py): MCP 도구 정의와 instructions.
+- [mcp/ha_bridge.py](mcp/ha_bridge.py): Home Assistant 다리. 별도 MCP 서버(기본 8767)이고 `tvhub.py` 에는 들어 있지 않다.

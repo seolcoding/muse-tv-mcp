@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG TV 시험</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #fffdf9; --ink: #1d1b18; --sub: #6d675e; --line: #e2ddd3;
+    --accent: #0f6b5c; --accent-ink: #fff; --warn: #a2401c; --ok: #0f6b5c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --card: #1f1d1a; --ink: #ece8e0; --sub: #9a9388; --line: #34312c;
+            --accent: #4fc3ad; --accent-ink: #0c211d; --warn: #f0906a; --ok: #4fc3ad; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header span { color: var(--sub); font-size: 13px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 0 0 12px;
+       text-transform: uppercase; letter-spacing: .08em; }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  dl { display: grid; grid-template-columns: 88px 1fr; gap: 4px 10px; margin: 0; }
+  dt { color: var(--sub); } dd { margin: 0; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row, dl + .row { margin-top: 10px; }
+  .center { justify-content: center; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, .pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--sub); margin-right: 6px; }
+  .pill.on { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  #down { background: var(--warn); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .now { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .pad { border-radius: 12px; padding: 6px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 6px; justify-content: center; }
+  .dpad button { padding: 0; font-size: 18px; }
+  .dpad .c { grid-column: 2; grid-row: 2; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 14px; }
+  .dpad .u { grid-column: 2; grid-row: 1; } .dpad .d { grid-column: 2; grid-row: 3; }
+  .dpad .l { grid-column: 1; grid-row: 2; } .dpad .r { grid-column: 3; grid-row: 2; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; flex: 1; min-width: 0; }
+  details summary { cursor: pointer; color: var(--sub); }
+  .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-top: 10px; }
+  .keys button { padding: 8px 0; }
+  #shot-img { display: block; max-width: 100%; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
+  #tv-code-unused { max-width: 140px; font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+  #log { font: 12.5px/1.6 var(--mono); max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  #log li { display: grid; grid-template-columns: 70px 64px 1fr; gap: 8px; border-top: 1px solid var(--line); padding: 3px 0; }
+  #log li:first-child { border-top: 0; }
+  #log .ms { text-align: right; } #log .slow { color: var(--warn); } #log .err { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>LG TV 시험</h1>
+    <span>webOS 직접 연결(3001) · 2초마다 상태 갱신 · <a href="/">스피커 화면으로</a> · <a href="/tv">Google TV 화면으로</a> · <a href="/mcp">MCP 도구</a></span>
+  </header>
+  <div id="down" hidden>서버가 응답하지 않는다. 터미널에서 <code>uv run server.py</code> 가 돌고 있는지 확인한다.</div>
+
+  <div class="grid">
+    <section>
+      <h2>지금 화면</h2>
+      <div class="now" id="now">–</div>
+      <dl>
+        <dt>전원</dt><dd id="s-on"></dd>
+        <dt>앱</dt><dd id="s-app"></dd>
+        <dt>입력</dt><dd id="s-input"></dd>
+        <dt>볼륨</dt><dd id="s-vol"></dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>연결</h2>
+      <dl>
+        <dt>상태</dt><dd id="c-state"></dd>
+        <dt>주소</dt><dd id="c-host"></dd>
+        <dt>모델</dt><dd id="c-model"></dd>
+        <dt>webOS</dt><dd id="c-os"></dd>
+      </dl>
+      <div class="row">
+        <button class="primary" id="lg-connect">연결 · 허용 요청</button>
+      </div>
+      <p class="hint" id="lg-hint"></p>
+    </section>
+
+    <section>
+      <h2>리모컨</h2>
+      <div class="pad" id="pad" tabindex="0" aria-label="리모컨. 방향키, Enter, Esc 로 조작">
+        <div class="dpad">
+          <button class="u" data-key="UP" aria-label="위">▲</button>
+          <button class="l" data-key="LEFT" aria-label="왼쪽">◀</button>
+          <button class="c" data-key="ENTER">확인</button>
+          <button class="r" data-key="RIGHT" aria-label="오른쪽">▶</button>
+          <button class="d" data-key="DOWN" aria-label="아래">▼</button>
+        </div>
+        <div class="row center" style="margin-top:12px">
+          <button data-key="BACK">뒤로</button>
+          <button data-key="HOME">홈</button>
+          <button data-key="MENU">메뉴</button>
+          <button data-key="EXIT">나가기</button>
+        </div>
+      </div>
+      <p class="hint" style="text-align:center">이 칸을 누른 뒤에는 키보드 방향키, Enter, Esc(뒤로), H(홈)로도 조작된다.</p>
+    </section>
+
+    <section>
+      <h2>전원 · 볼륨 · 재생</h2>
+      <div class="row">
+        <button class="primary" id="p-on">켜기</button>
+        <button id="p-off">끄기</button>
+      </div>
+      <div class="row">
+        <button id="v-down">볼륨 −</button>
+        <input type="range" id="v-range" min="0" max="100" value="0" aria-label="볼륨">
+        <button id="v-up">볼륨 +</button>
+        <button id="v-mute">음소거</button>
+      </div>
+      <div class="row">
+        <button data-media="play">재생</button>
+        <button data-media="pause">일시정지</button>
+        <button data-media="stop">정지</button>
+      </div>
+      <div class="row">
+        <button data-media="rewind">◀◀ 되감기</button>
+        <button data-media="fast_forward">빨리감기 ▶▶</button>
+      </div>
+      <p class="hint">켜기는 Wake-on-LAN 신호를 보낸다(꺼진 TV 는 연결이 없어서). 끄기는 연결된 상태에서만 된다.</p>
+    </section>
+
+    <section>
+      <h2>입력 전환</h2>
+      <div class="row">
+        <select id="inputs" aria-label="입력"></select>
+        <button id="input-go">전환</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>앱 실행<small id="app-count"></small></h2>
+      <div class="row">
+        <select id="apps" aria-label="앱"></select>
+        <button id="app-go">실행</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>소리 출력</h2>
+      <div class="row">
+        <select id="sound-out" aria-label="소리 출력"></select>
+        <button id="sound-go">바꾸기</button>
+      </div>
+      <p class="hint" id="sound-now"></p>
+    </section>
+
+    <section>
+      <h2>화면 끄기<small>소리는 그대로</small></h2>
+      <div class="row">
+        <button id="scr-off">화면 끄기</button>
+        <button id="scr-on" class="primary">화면 켜기</button>
+      </div>
+      <p class="hint">전원을 끄는 것이 아니다. 노래만 듣고 싶을 때 쓴다.</p>
+    </section>
+
+    <section>
+      <h2>글자 입력<small>TV 의 입력창이 열려 있을 때</small></h2>
+      <div class="row">
+        <input type="text" id="type-text" placeholder="검색창 등에 넣을 글자" aria-label="입력할 글자">
+        <button class="primary" id="type-go">입력 + 엔터</button>
+      </div>
+      <div class="row">
+        <button id="type-only">입력만</button>
+        <button id="type-clear">지우고 입력</button>
+        <button id="type-enter">엔터만</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>유튜브 링크 재생</h2>
+      <div class="row">
+        <input type="text" id="yt-text" placeholder="watch?v=… / youtu.be/… / shorts/… / 영상 id" aria-label="유튜브 주소">
+        <button class="primary" id="yt-go">재생</button>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>화면 갈무리<small>TV 가 지금 내보내는 화면</small></h2>
+      <div class="row">
+        <button class="primary" id="shot-go">갈무리</button>
+      </div>
+      <img id="shot-img" alt="TV 화면 갈무리" hidden>
+    </section>
+
+    <section class="wide">
+      <details>
+        <summary>숫자 · 채널 · 기타 키</summary>
+        <div class="keys">
+          <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+          <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+          <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+          <button data-key="LIST">목록</button><button data-key="0">0</button><button data-key="DASH">-</button>
+          <button data-key="CHANNELUP">채널 +</button><button data-key="CHANNELDOWN">채널 −</button>
+          <button data-key="CC">자막</button><button data-key="ASPECT_RATIO">화면비</button>
+          <button data-key="AD">AD</button><button data-key="SAP">SAP</button>
+          <button data-key="PROGRAM">편성표</button><button data-key="3D_MODE">3D</button>
+          <button data-key="ASTERISK">*</button>
+        </div>
+        <p class="hint">케이블 셋톱을 쓰면 채널 키는 TV 가 아니라 셋톱이 받아야 의미가 있다.</p>
+      </details>
+    </section>
+
+    <section class="wide">
+      <h2>화면 메시지</h2>
+      <div class="row">
+        <input type="text" id="toast-text" placeholder="TV 화면에 잠깐 띄울 글자" aria-label="보낼 메시지">
+        <button id="toast-go">보내기</button>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>보낸 명령<small>2초를 넘기면 색이 바뀐다</small></h2>
+      <ul id="log"><li><span></span><span></span><span style="color:var(--sub)">아직 보낸 명령이 없다.</span></li></ul>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let soundTouched = false, lg = null, logEmpty = true, dragging = false, listsLoaded = false;
+
+async function api(path, body, label) {
+  const t = performance.now();
+  let ok = true, detail = "";
+  try {
+    const r = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { ok = false; detail = data.detail || r.status; }
+    $("down").hidden = true;
+    if (label) log(label, performance.now() - t, ok, detail);
+    return ok ? data : null;
+  } catch (e) {
+    $("down").hidden = false;
+    if (label) log(label, performance.now() - t, false, "서버가 응답하지 않는다");
+    return null;
+  }
+}
+
+function log(label, ms, ok, detail) {
+  const ul = $("log");
+  if (logEmpty) { ul.innerHTML = ""; logEmpty = false; }
+  const li = document.createElement("li");
+  const time = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+  [time, Math.round(ms) + " ms", ok ? label : label + " 실패: " + detail].forEach((text, i) => {
+    const s = document.createElement("span");
+    s.textContent = text;
+    if (i === 1) s.className = "ms" + (ms > 2000 ? " slow" : "");
+    if (i === 2 && !ok) s.className = "err";
+    li.appendChild(s);
+  });
+  ul.prepend(li);
+}
+
+function pill(el, text, on) {
+  el.innerHTML = "";
+  const p = document.createElement("span");
+  p.className = "pill " + (on ? "on" : "off");
+  p.textContent = text;
+  el.appendChild(p);
+}
+
+function fill(sel, items, keep) {
+  const cur = keep ? sel.value : "";
+  sel.innerHTML = "";
+  items.forEach((it) => {
+    const o = document.createElement("option");
+    o.value = it.id; o.textContent = it.label;
+    sel.appendChild(o);
+  });
+  if (cur && items.some((i) => i.id === cur)) sel.value = cur;
+}
+
+function render() {
+  const ok = lg && lg.state === "연결됨";
+  pill($("c-state"), lg ? lg.state : "–", ok);
+  $("c-host").textContent = lg ? lg.host : "–";
+  $("c-model").textContent = (ok && lg.model) || "–";
+  $("c-os").textContent = (ok && (lg.webos || lg.webos_version)) || "–";
+  $("lg-connect").hidden = ok;
+  $("lg-hint").textContent = lg ? ({
+    "허용 필요": "TV 화면에 허용 창이 떠 있다. 리모컨으로 「예」를 누르면 연결된다. 안 눌리면 「연결 · 허용 요청」을 다시 누른다. " + (lg.error || ""),
+    "연결 중": "TV 에 붙는 중이다.",
+    "연결 안 됨": "TV 가 꺼져 있거나 주소가 바뀌었다. 「켜기」로 깨우거나 「연결 · 허용 요청」을 누른다. " + (lg.error || ""),
+    "연결됨": "연결돼 있다." + (lg.firmware ? " 펌웨어 " + lg.firmware : ""),
+  }[lg.state] || "") : "";
+  document.querySelectorAll("[data-key], [data-media], #p-off, #v-down, #v-up, #v-mute, #v-range, #input-go, #app-go, #toast-go, #inputs, #apps, #sound-out, #sound-go, #scr-off, #scr-on, #type-text, #type-go, #type-only, #type-clear, #type-enter, #yt-text, #yt-go, #shot-go, .keys button")
+    .forEach((b) => b.disabled = !ok);
+  $("p-on").disabled = false;
+  $("s-on").textContent = !ok ? "–" : (lg.is_on ? "켜짐" : "꺼짐(대기)") + (lg.power_state ? " · " + lg.power_state : "");
+  $("s-app").textContent = (ok && lg.current_app) || "–";
+  $("s-input").textContent = (ok && (lg.input_label || lg.input)) || "–";
+  $("s-vol").textContent = ok && lg.volume != null ? `${lg.volume} / ${lg.volume_max}${lg.muted ? " (음소거)" : ""}` : "–";
+  $("now").textContent = ok ? (lg.current_app || (lg.is_on ? "–" : "꺼져 있음")) : (lg ? lg.state : "–");
+  $("v-mute").textContent = ok && lg.muted ? "음소거 해제" : "음소거";
+  if (ok && lg.volume != null && !dragging) { $("v-range").max = lg.volume_max; $("v-range").value = lg.volume; }
+  if (ok && lg.sound_outputs) {
+    fill($("sound-out"), lg.sound_outputs.map((o) => ({ id: o, label: o })), true);
+    if (!soundTouched) $("sound-out").value = lg.sound_output;
+    $("sound-now").textContent = "지금: " + (lg.sound_output || "–");
+  }
+  if (ok && lg.inputs) { fill($("inputs"), lg.inputs.map((i) => ({ id: i.id, label: i.label + (i.connected ? "" : " (연결 안 됨)") })), true); }
+}
+
+async function loadApps() {
+  const apps = await api("/api/lg/apps");
+  if (!apps) return;
+  fill($("apps"), apps.map((a) => ({ id: a.id, label: a.title })), true);
+  $("app-count").textContent = apps.length + "개";
+  listsLoaded = true;
+}
+
+async function refresh() {
+  const d = await api("/api/lg");
+  if (d) lg = d;
+  render();
+  if (lg && lg.state === "연결됨" && !listsLoaded) loadApps();
+  if (!lg || lg.state !== "연결됨") listsLoaded = false;
+}
+const soon = () => setTimeout(refresh, 400);
+
+async function key(k, label) { await api("/api/lg/button", { button: k }, "리모컨 " + (label || k)); soon(); }
+
+$("lg-connect").onclick = async () => {
+  log("연결 요청 (TV 에 허용 창이 뜨면 눌러 준다)", 0, true);
+  const d = await api("/api/lg/connect", {}, "연결");
+  if (d) lg = d;
+  refresh();
+};
+document.querySelectorAll("[data-key]").forEach((b) =>
+  b.onclick = () => key(b.dataset.key, b.getAttribute("aria-label") || b.textContent));
+$("p-on").onclick = async () => { await api("/api/lg/power", { on: true }, "전원 켜기(Wake-on-LAN)"); setTimeout(refresh, 3000); };
+$("p-off").onclick = async () => { await api("/api/lg/power", { on: false }, "전원 끄기"); setTimeout(refresh, 1500); };
+$("v-down").onclick = async () => { await api("/api/lg/volume_step", { dir: "down" }, "볼륨 −"); soon(); };
+$("v-up").onclick = async () => { await api("/api/lg/volume_step", { dir: "up" }, "볼륨 +"); soon(); };
+$("v-mute").onclick = async () => { await api("/api/lg/mute", { muted: !(lg && lg.muted) }, "음소거 전환"); soon(); };
+$("v-range").addEventListener("input", () => { dragging = true; });
+$("v-range").addEventListener("change", async () => {
+  await api("/api/lg/volume", { level: +$("v-range").value }, "볼륨 " + $("v-range").value);
+  dragging = false; soon();
+});
+document.querySelectorAll("[data-media]").forEach((b) => b.onclick = async () => {
+  await api("/api/lg/media", { action: b.dataset.media }, "재생 " + b.textContent); soon();
+});
+$("input-go").onclick = async () => {
+  const id = $("inputs").value; if (!id) return;
+  await api("/api/lg/input", { input_id: id }, "입력 " + $("inputs").selectedOptions[0].textContent); soon();
+};
+$("app-go").onclick = async () => {
+  const id = $("apps").value; if (!id) return;
+  await api("/api/lg/app", { app_id: id }, "앱 실행 " + $("apps").selectedOptions[0].textContent); soon();
+};
+$("toast-go").onclick = async () => {
+  const message = $("toast-text").value.trim();
+  if (!message) return $("toast-text").focus();
+  await api("/api/lg/toast", { message }, "화면 메시지");
+};
+$("toast-text").addEventListener("keydown", (e) => { if (e.key === "Enter") $("toast-go").click(); });
+
+$("sound-out").onchange = () => { soundTouched = true; };
+$("sound-go").onclick = async () => {
+  const output = $("sound-out").value; if (!output) return;
+  await api("/api/lg/sound_output", { output }, "소리 출력 " + output);
+  soundTouched = false; soon();
+};
+$("scr-off").onclick = () => api("/api/lg/screen", { on: false }, "화면 끄기");
+$("scr-on").onclick = () => api("/api/lg/screen", { on: true }, "화면 켜기");
+async function sendText(enter, clear) {
+  const text = $("type-text").value;
+  if (!text && !enter) return $("type-text").focus();
+  await api("/api/lg/text", { text, enter, clear }, "글자 입력" + (enter ? " + 엔터" : ""));
+}
+$("type-go").onclick = () => sendText(true, false);
+$("type-only").onclick = () => sendText(false, false);
+$("type-clear").onclick = () => sendText(false, true);
+$("type-enter").onclick = async () => { await api("/api/lg/text", { text: "", enter: true }, "엔터"); };
+$("type-text").addEventListener("keydown", (e) => { if (e.key === "Enter") $("type-go").click(); });
+$("yt-go").onclick = async () => {
+  const video = $("yt-text").value.trim(); if (!video) return $("yt-text").focus();
+  await api("/api/lg/youtube", { video }, "유튜브 재생"); soon();
+};
+$("yt-text").addEventListener("keydown", (e) => { if (e.key === "Enter") $("yt-go").click(); });
+$("shot-go").onclick = () => {
+  const t = performance.now(), img = $("shot-img");
+  img.onload = () => { img.hidden = false; log("화면 갈무리", performance.now() - t, true, ""); };
+  img.onerror = () => log("화면 갈무리", performance.now() - t, false, "받지 못했다");
+  img.src = "/api/lg/screenshot?t=" + Date.now();
+};
+
+const KEYMAP = { ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
+                 Enter: "ENTER", Escape: "BACK", h: "HOME", H: "HOME" };
+$("pad").addEventListener("keydown", (e) => {
+  if (!KEYMAP[e.key] || !(lg && lg.state === "연결됨")) return;
+  e.preventDefault();
+  key(KEYMAP[e.key]);
+});
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

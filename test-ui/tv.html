@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google TV 시험</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #fffdf9; --ink: #1d1b18; --sub: #6d675e; --line: #e2ddd3;
+    --accent: #0f6b5c; --accent-ink: #fff; --warn: #a2401c; --ok: #0f6b5c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --card: #1f1d1a; --ink: #ece8e0; --sub: #9a9388; --line: #34312c;
+            --accent: #4fc3ad; --accent-ink: #0c211d; --warn: #f0906a; --ok: #4fc3ad; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header span { color: var(--sub); font-size: 13px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 0 0 12px;
+       text-transform: uppercase; letter-spacing: .08em; }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  dl { display: grid; grid-template-columns: 88px 1fr; gap: 4px 10px; margin: 0; }
+  dt { color: var(--sub); } dd { margin: 0; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row, dl + .row { margin-top: 10px; }
+  .center { justify-content: center; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, .pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--sub); margin-right: 6px; }
+  .pill.on { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  #down { background: var(--warn); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .now { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .pad { border-radius: 12px; padding: 6px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 6px; justify-content: center; }
+  .dpad button { padding: 0; font-size: 18px; }
+  .dpad .c { grid-column: 2; grid-row: 2; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 14px; }
+  .dpad .u { grid-column: 2; grid-row: 1; } .dpad .d { grid-column: 2; grid-row: 3; }
+  .dpad .l { grid-column: 1; grid-row: 2; } .dpad .r { grid-column: 3; grid-row: 2; }
+  #tv-code { max-width: 140px; font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+  #log { font: 12.5px/1.6 var(--mono); max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  #log li { display: grid; grid-template-columns: 70px 64px 1fr; gap: 8px; border-top: 1px solid var(--line); padding: 3px 0; }
+  #log li:first-child { border-top: 0; }
+  #log .ms { text-align: right; } #log .slow { color: var(--warn); } #log .err { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Google TV 시험</h1>
+    <span>리모컨(6466)과 Cast(8009)로 직접 조작 · 2초마다 상태 갱신 · <a href="/">스피커 화면으로</a> · <a href="/lg">LG TV 화면으로</a> · <a href="/mcp">MCP 도구</a></span>
+  </header>
+  <div id="down" hidden>서버가 응답하지 않는다. 터미널에서 <code>uv run server.py</code> 가 돌고 있는지 확인한다.</div>
+
+  <div class="grid">
+    <section>
+      <h2>지금 화면</h2>
+      <div class="now" id="now">–</div>
+      <dl>
+        <dt>전원</dt><dd id="s-on"></dd>
+        <dt>앱</dt><dd id="s-app"></dd>
+        <dt>재생</dt><dd id="s-player"></dd>
+        <dt>위치</dt><dd id="s-pos"></dd>
+        <dt>볼륨</dt><dd id="s-vol"></dd>
+      </dl>
+      <p class="hint">앱 이름은 리모컨 통로가, 제목과 재생 상태는 Cast 통로가 알려 준다. 리모컨으로 직접 연 앱은 제목이 안 올 수 있다.</p>
+    </section>
+
+    <section>
+      <h2>연결</h2>
+      <dl>
+        <dt>리모컨</dt><dd id="c-remote"></dd>
+        <dt>Cast</dt><dd id="c-cast"></dd>
+        <dt>주소</dt><dd id="c-host"></dd>
+        <dt>기기</dt><dd id="c-device"></dd>
+      </dl>
+      <div class="row">
+        <button class="primary" id="tv-pair">페어링 시작</button>
+        <input type="text" id="tv-code" placeholder="코드" maxlength="6" aria-label="TV 에 뜬 코드" hidden>
+        <button class="primary" id="tv-finish" hidden>확인</button>
+        <button id="tv-reconnect">다시 연결</button>
+      </div>
+      <p class="hint" id="tv-hint"></p>
+    </section>
+
+    <section>
+      <h2>리모컨</h2>
+      <div class="pad" id="pad" tabindex="0" aria-label="리모컨. 방향키, Enter, Esc 로 조작">
+        <div class="dpad">
+          <button class="u" data-key="DPAD_UP" aria-label="위">▲</button>
+          <button class="l" data-key="DPAD_LEFT" aria-label="왼쪽">◀</button>
+          <button class="c" data-key="DPAD_CENTER">확인</button>
+          <button class="r" data-key="DPAD_RIGHT" aria-label="오른쪽">▶</button>
+          <button class="d" data-key="DPAD_DOWN" aria-label="아래">▼</button>
+        </div>
+        <div class="row center" style="margin-top:12px">
+          <button data-key="BACK">뒤로</button>
+          <button data-key="HOME">홈</button>
+          <button data-key="SETTINGS">설정</button>
+        </div>
+      </div>
+      <p class="hint" style="text-align:center">이 칸을 누른 뒤에는 키보드 방향키, Enter, Esc(뒤로), H(홈)로도 조작된다.</p>
+    </section>
+
+    <section>
+      <h2>전원 · 볼륨 · 재생</h2>
+      <div class="row">
+        <button class="primary" data-power="1">켜기</button>
+        <button data-power="0">끄기</button>
+      </div>
+      <div class="row">
+        <button data-key="VOLUME_DOWN">볼륨 −</button>
+        <button data-key="VOLUME_UP">볼륨 +</button>
+        <button data-key="VOLUME_MUTE">음소거</button>
+      </div>
+      <div class="row">
+        <button data-key="MEDIA_REWIND">되감기</button>
+        <button data-key="MEDIA_PLAY_PAUSE">재생/일시정지</button>
+        <button data-key="MEDIA_FAST_FORWARD">빨리 감기</button>
+      </div>
+      <p class="hint">전원 신호는 토글이라, 지금 상태가 바라는 것과 다를 때만 보낸다.</p>
+    </section>
+
+    <section>
+      <h2>앱 실행 · 글자 입력<small>리모컨 통로</small></h2>
+      <div class="row">
+        <button data-app="https://www.youtube.com">YouTube</button>
+        <button data-app="com.google.android.youtube.tvkids">YouTube Kids</button>
+        <button data-app="https://www.netflix.com/title">Netflix</button>
+        <button data-app="https://www.disneyplus.com">Disney+</button>
+      </div>
+      <div class="row">
+        <input type="text" id="tv-link" placeholder="딥링크 주소나 패키지 이름" aria-label="앱 주소">
+        <button id="tv-launch">실행</button>
+      </div>
+      <div class="row">
+        <input type="text" id="tv-text" placeholder="검색창에 넣을 글자" aria-label="보낼 글자">
+        <button id="tv-send">입력</button>
+      </div>
+      <p class="hint">글자 입력은 TV 에서 입력 칸이 선택돼 있을 때만 들어간다.</p>
+    </section>
+
+    <section>
+      <h2>TV 로 보내기<small>Cast 통로, 페어링 없이 됨</small></h2>
+      <div class="row">
+        <input type="text" id="cast-url" placeholder="유튜브 링크나 영상·오디오 파일 주소" aria-label="보낼 주소">
+        <button class="primary" id="cast-play">보내기</button>
+      </div>
+      <div class="row">
+        <button data-media="play">이어서</button>
+        <button data-media="pause">일시정지</button>
+        <button data-media="stop">정지</button>
+        <button id="cast-quit">Cast 앱 끄기</button>
+      </div>
+      <p class="hint">유튜브 링크는 TV 의 YouTube 앱으로, 그 밖의 주소는 기본 재생기로 보낸다. TV 가 꺼져 있으면 켜진다.</p>
+    </section>
+
+    <section class="wide">
+      <h2>앱 · 사용 시간 · 자녀 제어<small>ADB 통로, 무선 디버깅이 켜져 있어야 함</small></h2>
+      <div class="row">
+        <span id="adbState">확인 중</span>
+        <input type="text" id="adbPort" placeholder="페어링 포트" style="max-width:110px">
+        <input type="text" id="adbCode" placeholder="6자리 코드" style="max-width:110px">
+        <button onclick="adbPair()">페어링</button>
+        <button onclick="adbLoad()">새로 고침</button>
+        <button onclick="adbAllowAll()">막은 앱 모두 풀기</button>
+      </div>
+      <div class="row"><span id="adbNow" style="color:var(--sub)"></span></div>
+      <div class="row">
+        <input type="text" id="apkPath" placeholder="이 맥의 APK 파일 경로 (/path/to/app.apk)">
+        <button onclick="adbInstall()">APK 설치</button>
+      </div>
+      <table id="adbApps" style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px"></table>
+    </section>
+
+    <section class="wide">
+      <h2>보낸 명령<small>2초를 넘기면 색이 바뀐다</small></h2>
+      <ul id="log"><li><span></span><span></span><span style="color:var(--sub)">아직 보낸 명령이 없다.</span></li></ul>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let tv = null, cast = null, logEmpty = true;
+
+async function api(path, body, label) {
+  const t = performance.now();
+  let ok = true, detail = "";
+  try {
+    const r = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { ok = false; detail = data.detail || r.status; }
+    $("down").hidden = true;
+    if (label) log(label, performance.now() - t, ok, detail);
+    return ok ? data : null;
+  } catch (e) {
+    $("down").hidden = false;
+    if (label) log(label, performance.now() - t, false, "서버가 응답하지 않는다");
+    return null;
+  }
+}
+
+function log(label, ms, ok, detail) {
+  const ul = $("log");
+  if (logEmpty) { ul.innerHTML = ""; logEmpty = false; }
+  const li = document.createElement("li");
+  const time = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+  [time, Math.round(ms) + " ms", ok ? label : label + " 실패: " + detail].forEach((text, i) => {
+    const s = document.createElement("span");
+    s.textContent = text;
+    if (i === 1) s.className = "ms" + (ms > 2000 ? " slow" : "");
+    if (i === 2 && !ok) s.className = "err";
+    li.appendChild(s);
+  });
+  ul.prepend(li);
+}
+
+function pill(el, text, on) {
+  el.innerHTML = "";
+  const p = document.createElement("span");
+  p.className = "pill " + (on ? "on" : "off");
+  p.textContent = text;
+  el.appendChild(p);
+}
+const fmt = (s) => s == null ? "" : Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const PLAYER = { PLAYING: "재생 중", PAUSED: "일시정지", BUFFERING: "불러오는 중", IDLE: "멈춤", UNKNOWN: "–" };
+
+function render() {
+  const remoteOk = tv && tv.state === "연결됨";
+  // 연결
+  pill($("c-remote"), tv ? tv.state : "–", remoteOk);
+  pill($("c-cast"), cast ? (cast.connected ? "연결됨" : "연결 안 됨") : "기기 없음", cast && cast.connected);
+  $("c-host").textContent = (tv && tv.host) || (cast && cast.ip) || "–";
+  $("c-device").textContent = tv && tv.device ? [tv.device.manufacturer, tv.device.model].filter(Boolean).join(" ")
+    : (cast ? cast.name + " · " + cast.model : "–");
+  const waiting = tv && tv.state === "코드 대기";
+  $("tv-code").hidden = !waiting; $("tv-finish").hidden = !waiting;
+  $("tv-pair").hidden = remoteOk;
+  $("tv-hint").textContent = tv ? ({
+    "페어링 필요": "「페어링 시작」을 누르면 TV 화면에 6자리 코드가 뜬다. 한 번만 하면 된다.",
+    "코드 대기": "TV 화면의 코드를 넣고 「확인」을 누른다.",
+    "연결 안 됨": "TV 가 꺼져 있거나 주소가 바뀌었다. " + (tv.error || ""),
+    "기기 없음": "Google TV 를 찾지 못했다. 같은 Wi-Fi 인지 확인하고 「다시 연결」을 누른다.",
+    "연결됨": "리모컨이 연결돼 있다.",
+  }[tv.state] || "") : "";
+  // 리모컨이 필요한 버튼
+  document.querySelectorAll("[data-key], [data-power], [data-app], #tv-launch, #tv-send")
+    .forEach((b) => b.disabled = !remoteOk);
+  document.querySelectorAll("[data-media], #cast-play, #cast-quit").forEach((b) => b.disabled = !cast);
+  // 지금 화면
+  const on = remoteOk ? tv.is_on : (cast ? !cast.standby : null);
+  $("s-on").textContent = on == null ? "–" : (on ? "켜짐" : "꺼짐(대기)");
+  const app = (cast && cast.app) || (remoteOk && tv.current_app) || null;
+  $("s-app").textContent = [cast && cast.app, remoteOk && tv.current_app].filter(Boolean).join(" · ") || "–";
+  $("s-player").textContent = cast ? (PLAYER[cast.player] || cast.player) : "–";
+  $("s-pos").textContent = cast && cast.duration ? fmt(cast.position) + " / " + fmt(cast.duration) : "–";
+  $("s-vol").textContent = remoteOk && tv.volume ? `${tv.volume.level} / ${tv.volume.max}${tv.volume.muted ? " (음소거)" : ""}`
+    : (cast && cast.volume != null ? Math.round(cast.volume * 100) + "% (Cast)" : "–");
+  $("now").textContent = (cast && cast.title) || app || (on === false ? "꺼져 있음" : "–");
+}
+
+async function refresh() {
+  const [t, devs] = await Promise.all([api("/api/tv"), api("/api/devices")]);
+  if (t) tv = t;
+  if (devs) cast = devs.find((d) => d.type !== "audio") || null;
+  render();
+}
+const soon = () => setTimeout(refresh, 400);
+
+async function key(k, label) { await api("/api/tv/key", { key: k }, "리모컨 " + (label || k)); soon(); }
+
+$("tv-pair").onclick = async () => {
+  const d = await api("/api/tv/pair/start", {}, "페어링 시작");
+  if (d) { tv = d; render(); $("tv-code").focus(); }
+};
+$("tv-finish").onclick = async () => {
+  const d = await api("/api/tv/pair/finish", { code: $("tv-code").value }, "페어링 확인");
+  $("tv-code").value = "";
+  if (d) { tv = d; render(); } else refresh();
+};
+$("tv-code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("tv-finish").click(); });
+$("tv-reconnect").onclick = async () => {
+  await api("/api/rescan", {}, "기기 다시 찾기");
+  const d = await api("/api/tv/connect", {}, "리모컨 다시 연결");
+  if (d) tv = d;
+  refresh();
+};
+document.querySelectorAll("[data-key]").forEach((b) =>
+  b.onclick = () => key(b.dataset.key, b.getAttribute("aria-label") || b.textContent));
+document.querySelectorAll("[data-power]").forEach((b) => b.onclick = async () => {
+  const on = b.dataset.power === "1";
+  const r = await api("/api/tv/power", { on }, "전원 " + b.textContent);
+  if (r && !r.sent) log(`이미 ${on ? "켜져" : "꺼져"} 있어서 보내지 않음`, 0, true);
+  soon();
+});
+document.querySelectorAll("[data-app]").forEach((b) => b.onclick = async () => {
+  await api("/api/tv/app", { link: b.dataset.app }, "앱 실행 " + b.textContent); soon();
+});
+$("tv-launch").onclick = async () => {
+  const link = $("tv-link").value.trim();
+  if (!link) return $("tv-link").focus();
+  await api("/api/tv/app", { link }, "앱 실행 " + link); soon();
+};
+$("tv-send").onclick = () => api("/api/tv/text", { text: $("tv-text").value }, "글자 입력");
+$("tv-text").addEventListener("keydown", (e) => { if (e.key === "Enter") $("tv-send").click(); });
+
+const KEYMAP = { ArrowUp: "DPAD_UP", ArrowDown: "DPAD_DOWN", ArrowLeft: "DPAD_LEFT", ArrowRight: "DPAD_RIGHT",
+                 Enter: "DPAD_CENTER", Escape: "BACK", h: "HOME", H: "HOME" };
+$("pad").addEventListener("keydown", (e) => {
+  if (!KEYMAP[e.key] || !(tv && tv.state === "연결됨")) return;
+  e.preventDefault();
+  key(KEYMAP[e.key]);
+});
+
+$("cast-play").onclick = async () => {
+  const url = $("cast-url").value.trim();
+  if (!url) return $("cast-url").focus();
+  $("cast-play").disabled = true;
+  await api(`/api/${cast.id}/play_url`, { url }, "TV 로 보내기");
+  $("cast-play").disabled = false;
+  soon();
+};
+$("cast-url").addEventListener("keydown", (e) => { if (e.key === "Enter") $("cast-play").click(); });
+document.querySelectorAll("[data-media]").forEach((b) => b.onclick = async () => {
+  await api(`/api/${cast.id}/media`, { action: b.dataset.media }, "Cast " + b.textContent); soon();
+});
+$("cast-quit").onclick = async () => { await api(`/api/${cast.id}/quit`, {}, "Cast 앱 끄기"); soon(); };
+
+refresh();
+setInterval(refresh, 2000);
+
+// ---- ADB: 앱 목록, 사용 시간, 자녀 제어
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function adbGet(path) { const r = await fetch(path); if (!r.ok) throw new Error((await r.json()).detail || r.status); return r.json(); }
+async function adbLoad() {
+  const st = await adbGet("/api/tv/adb");
+  document.getElementById("adbState").textContent = st.connected ? "ADB 연결됨 (" + st.serial + ")" : "ADB 안 붙음: " + (st.error || "");
+  if (!st.connected) return;
+  const [apps, usage, limits, now] = await Promise.all(
+    ["apps", "usage", "limits", "now"].map((x) => adbGet("/api/tv/adb/" + x)));
+  const used = Object.fromEntries(usage.apps.map((a) => [a.package, a.seconds]));
+  const play = now.playing.map((s) => s.state + (s.title ? " " + s.title : "")).join(", ");
+  document.getElementById("adbNow").textContent = "지금: " + (now.name || now.app) + (play ? " · " + play : "") + " · 집계 " + (usage.range || "");
+  const rows = apps.map((a) => {
+    const lim = limits.limits[a.package], p = esc(a.package);
+    return `<tr style="border-top:1px solid var(--line)"><td style="padding:6px 4px">${esc(a.name || a.package)}<br><small style="color:var(--sub)">${p}</small></td>
+      <td>${Math.floor((used[a.package] || 0) / 60)}분</td>
+      <td><input type="text" style="width:56px" value="${lim ?? ""}" placeholder="한도" onchange="adbLimit('${p}', this.value)">분</td>
+      <td style="text-align:right;white-space:nowrap">${a.blocked ? "<b style='color:var(--warn)'>막힘</b> " : ""}
+        <button onclick="adbDo('launch','${p}')">열기</button> <button onclick="adbDo('stop','${p}')">끄기</button>
+        <button onclick="adbDo('${a.blocked ? "unblock" : "block"}','${p}')">${a.blocked ? "풀기" : "막기"}</button></td></tr>`;
+  });
+  document.getElementById("adbApps").innerHTML = "<tr style='color:var(--sub);text-align:left'><th>앱</th><th>오늘</th><th>하루 한도</th><th></th></tr>" + rows.join("");
+}
+async function adbDo(verb, pkg) { await api("/api/tv/adb/" + verb, { package: pkg }, "ADB " + verb + " " + pkg); adbLoad(); }
+async function adbLimit(pkg, v) { await api("/api/tv/adb/limits", { package: pkg, minutes: v.trim() === "" ? null : Number(v) }, "한도 " + pkg); adbLoad(); }
+async function adbAllowAll() { await api("/api/tv/adb/allow-only", { packages: [] }, "막은 앱 모두 풀기"); adbLoad(); }
+async function adbPair() {
+  await api("/api/tv/adb/pair", { port: Number(document.getElementById("adbPort").value), code: document.getElementById("adbCode").value }, "ADB 페어링");
+  adbLoad();
+}
+async function adbInstall() { await api("/api/tv/adb/install", { path: document.getElementById("apkPath").value }, "APK 설치"); adbLoad(); }
+adbLoad().catch((e) => { document.getElementById("adbState").textContent = "ADB: " + e.message; });
+</script>
+</body>
+</html>

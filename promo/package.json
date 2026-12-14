@@ -1,0 +1,16 @@
+{
+  "name": "muse-tv-mcp-promo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "뮤즈로 TV 켜고, 유튜브 틀기 · Muse TV MCP",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "media": "node scripts/media.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm test && npm run build && node scripts/verify.mjs",
+    "bundle": "npm run check && node scripts/bundle.mjs"
+  }
+}

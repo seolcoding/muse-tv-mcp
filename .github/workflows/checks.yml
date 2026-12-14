@@ -1,0 +1,32 @@
+name: MCP and demo tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          enable-cache: false
+      - name: Run MCP and device tests with network and device calls mocked
+        run: uv run tests/run.py
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Check Korean captions, navigation and HTTP playback
+        working-directory: promo
+        run: |
+          node --check site/player.js
+          npm test
+      - name: Prevent local settings and keys from entering the repository
+        run: |
+          if git ls-files | grep -E '(^|/)(_secrets|_작업|mcp/cards|node_modules)/|\.(pem|key|p12|mp4|zip)$|(^|/)\.env($|\.)|test-ui/(watch-|schedules-|adb_use-|favorites.json|tv_limits.json)'; then exit 1; fi

@@ -1,0 +1,301 @@
+[
+  {
+    "name": "KBS 1라디오",
+    "aliases": [
+      "KBS 제1라디오",
+      "KBS 1R",
+      "kbs 1radio",
+      "1라디오",
+      "케이비에스 1라디오"
+    ],
+    "kind": "kbs",
+    "code": "21"
+  },
+  {
+    "name": "KBS 2라디오(해피FM)",
+    "aliases": [
+      "KBS 2라디오",
+      "KBS 해피FM",
+      "해피FM",
+      "해피에프엠",
+      "KBS 2R",
+      "kbs happy fm",
+      "kbs 2radio",
+      "106.1"
+    ],
+    "kind": "kbs",
+    "code": "22"
+  },
+  {
+    "name": "KBS 3라디오",
+    "aliases": [
+      "KBS 제3라디오",
+      "KBS 3R",
+      "kbs 3radio",
+      "3라디오"
+    ],
+    "kind": "kbs",
+    "code": "23"
+  },
+  {
+    "name": "KBS 클래식FM",
+    "aliases": [
+      "KBS 1FM",
+      "KBS 1에프엠",
+      "클래식FM",
+      "클래식 에프엠",
+      "KBS 클래식",
+      "kbs classic fm",
+      "kbs classic",
+      "kbs 1fm",
+      "93.1"
+    ],
+    "kind": "kbs",
+    "code": "24"
+  },
+  {
+    "name": "KBS 쿨FM",
+    "aliases": [
+      "KBS 2FM",
+      "KBS 2에프엠",
+      "쿨FM",
+      "쿨 에프엠",
+      "KBS 쿨에프엠",
+      "kbs cool fm",
+      "kbs 2fm",
+      "89.1"
+    ],
+    "kind": "kbs",
+    "code": "25"
+  },
+  {
+    "name": "KBS 한민족방송",
+    "aliases": [
+      "KBS 한민족",
+      "한민족방송",
+      "한민족 방송",
+      "kbs world radio",
+      "kbs hanminjok",
+      "KBS 사랑의 소리",
+      "사랑의소리"
+    ],
+    "kind": "kbs",
+    "code": "26"
+  },
+  {
+    "name": "MBC 표준FM",
+    "aliases": [
+      "MBC 표준에프엠",
+      "MBC AM",
+      "엠비씨 표준FM",
+      "표준FM",
+      "mbc standard fm",
+      "mbc sfm",
+      "95.9"
+    ],
+    "kind": "mbc",
+    "code": "sfm"
+  },
+  {
+    "name": "MBC FM4U",
+    "aliases": [
+      "FM4U",
+      "엠비씨 에프엠포유",
+      "에프엠포유",
+      "MBC 에프엠포유",
+      "mbc fm for you",
+      "mbc mfm",
+      "91.9"
+    ],
+    "kind": "mbc",
+    "code": "mfm"
+  },
+  {
+    "name": "MBC 올댓뮤직",
+    "aliases": [
+      "올댓뮤직",
+      "올댓 뮤직",
+      "mbc all that music",
+      "all that music",
+      "mbc chm"
+    ],
+    "kind": "mbc",
+    "code": "chm"
+  },
+  {
+    "name": "SBS 러브FM",
+    "aliases": [
+      "러브FM",
+      "러브 에프엠",
+      "SBS 러브에프엠",
+      "sbs love fm",
+      "lovefm",
+      "103.5"
+    ],
+    "kind": "sbs",
+    "code": "lovepc/lovefm"
+  },
+  {
+    "name": "SBS 파워FM",
+    "aliases": [
+      "파워FM",
+      "파워 에프엠",
+      "SBS 파워에프엠",
+      "sbs power fm",
+      "powerfm",
+      "107.7"
+    ],
+    "kind": "sbs",
+    "code": "powerpc/powerfm"
+  },
+  {
+    "name": "CBS 음악FM",
+    "aliases": [
+      "CBS 음악 에프엠",
+      "음악FM",
+      "cbs music fm",
+      "cbs 939",
+      "93.9"
+    ],
+    "kind": "static",
+    "url": "https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8"
+  },
+  {
+    "name": "CBS 표준FM",
+    "aliases": [
+      "CBS 표준 에프엠",
+      "CBS 981",
+      "cbs standard fm",
+      "cbs 98.1",
+      "98.1"
+    ],
+    "kind": "static",
+    "url": "https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8"
+  },
+  {
+    "name": "EBS FM",
+    "aliases": [
+      "EBS 라디오",
+      "이비에스 에프엠",
+      "ebs radio",
+      "ebs fm",
+      "104.5"
+    ],
+    "kind": "static",
+    "url": "https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8"
+  },
+  {
+    "name": "TBS FM",
+    "aliases": [
+      "TBS",
+      "티비에스 에프엠",
+      "TBS 교통방송",
+      "서울교통방송",
+      "교통방송",
+      "tbs fm 95.1",
+      "95.1"
+    ],
+    "kind": "static",
+    "url": "https://cdnfm.tbs.seoul.kr/tbs/_definst_/tbs_fm_web_360.smil/playlist.m3u8"
+  },
+  {
+    "name": "TBS eFM",
+    "aliases": [
+      "TBS 이에프엠",
+      "TBS 영어방송",
+      "efm",
+      "이에프엠",
+      "tbs efm 101.3",
+      "101.3"
+    ],
+    "kind": "static",
+    "url": "https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8"
+  },
+  {
+    "name": "국악방송",
+    "aliases": [
+      "국악 방송",
+      "국악FM",
+      "gugak fm",
+      "gugak radio",
+      "gugakradio",
+      "99.1"
+    ],
+    "kind": "static",
+    "url": "https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8"
+  },
+  {
+    "name": "YTN 라디오",
+    "aliases": [
+      "와이티엔 라디오",
+      "YTN FM",
+      "ytn radio",
+      "ytn",
+      "94.5"
+    ],
+    "kind": "static",
+    "url": "https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8"
+  },
+  {
+    "name": "아리랑 라디오",
+    "aliases": [
+      "아리랑라디오",
+      "아리랑",
+      "arirang radio",
+      "arirang",
+      "아리랑 FM",
+      "arirang fm"
+    ],
+    "kind": "static",
+    "url": "https://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/arirang_3ch_audio/playlist.m3u8"
+  },
+  {
+    "name": "국방FM",
+    "aliases": [
+      "국방 에프엠",
+      "국방방송",
+      "국방 라디오",
+      "mnd fm",
+      "dema fm",
+      "국방FM 라디오"
+    ],
+    "kind": "static",
+    "url": "https://mediaworks.dema.mil.kr/live_edge/audio.sdp/playlist.m3u8"
+  },
+  {
+    "name": "OBS 라디오",
+    "aliases": [
+      "OBS 경기방송",
+      "오비에스 라디오",
+      "OBS",
+      "obs radio"
+    ],
+    "kind": "static",
+    "url": "https://vod3.obs.co.kr:444/live/obsstream1/radio.stream/playlist.m3u8"
+  },
+  {
+    "name": "극동방송 서울",
+    "aliases": [
+      "극동방송",
+      "FEBC",
+      "극동방송 FEBC",
+      "서울극동방송",
+      "febc seoul",
+      "febc",
+      "106.9"
+    ],
+    "kind": "static",
+    "url": "https://mlive2.febc.net/live/seoulfm/playlist.m3u8"
+  },
+  {
+    "name": "CPBC 평화방송",
+    "aliases": [
+      "CPBC",
+      "평화방송",
+      "가톨릭평화방송",
+      "cpbc radio",
+      "씨피비씨"
+    ],
+    "kind": "cpbc"
+  }
+]

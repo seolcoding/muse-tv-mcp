@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 도구</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #fffdf9; --ink: #1d1b18; --sub: #6d675e; --line: #e2ddd3;
+    --accent: #0f6b5c; --accent-ink: #fff; --warn: #a2401c; --ok: #0f6b5c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --card: #1f1d1a; --ink: #ece8e0; --sub: #9a9388; --line: #34312c;
+            --accent: #4fc3ad; --accent-ink: #0c211d; --warn: #f0906a; --ok: #4fc3ad; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header span { color: var(--sub); font-size: 13px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 760px) { .grid, .work { grid-template-columns: 1fr !important; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 0 0 12px;
+       text-transform: uppercase; letter-spacing: .08em; }
+  h3 { font-size: 17px; margin: 0 0 6px; font-family: var(--mono); overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row { margin-top: 8px; }
+  .addr { display: grid; grid-template-columns: 70px 1fr auto; gap: 6px 8px; align-items: center; }
+  .addr code { font: 13px var(--mono); overflow-wrap: anywhere; }
+  input[type=text], input[type=number], input[type=search], select, textarea {
+    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; min-width: 0; width: 100%; }
+  textarea { font: 13px/1.5 var(--mono); min-height: 80px; resize: vertical; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.small { padding: 3px 10px; font-size: 13px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible
+    { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--sub); }
+  .pill.on { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  #down { background: var(--warn); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .work { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+  #list { margin-top: 10px; max-height: 70vh; overflow: auto; }
+  details { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+  summary small { color: var(--sub); font-weight: 400; margin-left: 6px; }
+  .tool { display: block; width: 100%; text-align: left; border: 0; border-radius: 8px; background: transparent;
+          padding: 6px 8px; }
+  .tool:hover, .tool.sel { background: var(--bg); }
+  .tool b { font: 13.5px var(--mono); overflow-wrap: anywhere; font-weight: 600; }
+  .tool.dim { opacity: .45; }
+  .tool .d { display: block; color: var(--sub); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font-size: 11px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--line); margin-left: 6px;
+           color: var(--sub); white-space: nowrap; font-weight: 400; }
+  .badge.need { color: var(--warn); border-color: var(--warn); }
+  .badge.free { color: var(--ok); border-color: var(--ok); }
+  .desc { white-space: pre-wrap; color: var(--sub); font-size: 13.5px; margin: 8px 0 14px; overflow-wrap: anywhere; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .field label small { color: var(--sub); font-weight: 400; margin-left: 4px; }
+  .field .fd { color: var(--sub); font-size: 12.5px; margin-top: 2px; }
+  .field.chk label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+  .field.chk input { width: auto; }
+  .req { color: var(--warn); }
+  pre { font: 12.5px/1.55 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+        padding: 10px; margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; }
+  #out img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); margin-top: 8px; display: block; }
+  .warn { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MCP 도구</h1>
+    <span>에이전트가 쓰는 도구를 사람이 직접 골라 실행한다 · <a href="/">스피커 화면으로</a> · <a href="/tv">Google TV 화면으로</a> · <a href="/lg">LG TV 화면으로</a></span>
+  </header>
+  <div id="down" hidden>서버가 응답하지 않는다. 터미널에서 <code>uv run tvhub.py</code> 가 돌고 있는지 확인한다.</div>
+
+  <div class="grid">
+    <section>
+      <h2>주소 <small id="toolCount" style="text-transform:none;letter-spacing:0;font-weight:400"></small></h2>
+      <div class="addr" id="addr">–</div>
+    </section>
+    <section>
+      <h2>디버그 모드(ADB)</h2>
+      <div class="row"><span class="pill" id="adbPill">확인 중</span><button id="adbToggle" disabled>–</button></div>
+      <p class="hint" id="adbHint">쓰지 않으면 서버가 스틱의 디버그 모드를 건드리지 않는다. 「필요」 표시 도구는 그동안 흐리게 보인다.</p>
+    </section>
+  </div>
+
+  <div class="work">
+    <section>
+      <h2>도구 목록</h2>
+      <input type="search" id="q" placeholder="이름·설명 검색" aria-label="도구 검색">
+      <div id="list"></div>
+    </section>
+    <section id="detail">
+      <h2>실행</h2>
+      <p class="hint">왼쪽에서 도구를 고른다.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const GROUPS = [["setup_", "setup_"], ["tv_", "tv_"], ["lg_", "lg_"], ["youtube_", "youtube_"], ["", "스피커·공통"]];
+let tools = [], adb = { connected: false, use: true }, selected = null;
+
+async function jget(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + " " + r.status); return r.json(); }
+
+function badge(t) {
+  const first = (t.description || "").split("\n")[0];
+  if (/\[디버그 모드 필요/.test(first)) return "need";
+  if (/\[디버그 모드 없이 동작/.test(first)) return "free";
+  return "";
+}
+const adbOn = () => adb.use && adb.connected;
+const groupOf = (n) => GROUPS.findIndex(([p]) => p && n.startsWith(p)) < 0 ? GROUPS.length - 1 : GROUPS.findIndex(([p]) => p && n.startsWith(p));
+
+function renderBadge(kind) {
+  return kind === "need" ? '<span class="badge need">디버그 모드 필요</span>'
+       : kind === "free" ? '<span class="badge free">디버그 모드 없이</span>' : "";
+}
+
+function renderList() {
+  const q = $("q").value.trim().toLowerCase();
+  const open = new Set([...document.querySelectorAll("#list details[open]")].map((d) => d.dataset.g));
+  const shown = tools.filter((t) => !q || t.name.toLowerCase().includes(q) || (t.description || "").toLowerCase().includes(q));
+  $("list").innerHTML = GROUPS.map(([p, label], gi) => {
+    const items = shown.filter((t) => groupOf(t.name) === gi);
+    if (!items.length) return "";
+    const isOpen = q || open.has(String(gi)) ? " open" : "";
+    return `<details data-g="${gi}"${isOpen}><summary>${esc(label)}<small>${items.length}</small></summary>` +
+      items.map((t) => {
+        const k = badge(t), dim = k === "need" && !adbOn() ? " dim" : "";
+        const line = (t.description || "").split("\n").find((l, i) => i > 0 || !/^\[디버그/.test(l)) || "";
+        return `<button class="tool${dim}${t.name === selected ? " sel" : ""}" data-name="${esc(t.name)}">
+          <b>${esc(t.name)}</b>${renderBadge(k)}<span class="d">${esc(line.replace(/^\[[^\]]*\]\s*/, ""))}</span></button>`;
+      }).join("") + "</details>";
+  }).join("") || '<p class="hint">맞는 도구가 없다.</p>';
+}
+
+function typeOf(s) {
+  if (s.anyOf || s.oneOf) {
+    const alts = (s.anyOf || s.oneOf).filter((a) => a.type !== "null");
+    if (alts.length === 1) return { ...alts[0], description: s.description, default: s.default, title: s.title };
+    return { ...s, type: "json" };
+  }
+  return s;
+}
+
+function renderForm(t) {
+  const props = t.inputSchema?.properties || {}, req = new Set(t.inputSchema?.required || []);
+  const fields = Object.entries(props).map(([k, raw]) => {
+    const s = typeOf(raw), id = "f_" + k, hasDef = s.default !== undefined && s.default !== null;
+    const ph = hasDef ? `placeholder="${esc(typeof s.default === "object" ? JSON.stringify(s.default) : s.default)}"` : "";
+    let ctl;
+    if (s.enum) ctl = `<select id="${id}" data-k="${esc(k)}" data-t="enum"><option value="">(비움)</option>${s.enum.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+    else if (s.type === "boolean") ctl = null;
+    else if (s.type === "integer" || s.type === "number") ctl = `<input type="number" id="${id}" data-k="${esc(k)}" data-t="${s.type}" ${s.type === "integer" ? 'step="1"' : 'step="any"'} ${ph}>`;
+    else if (s.type === "string") ctl = `<input type="text" id="${id}" data-k="${esc(k)}" data-t="string" ${ph} autocomplete="off">`;
+    else ctl = `<textarea id="${id}" data-k="${esc(k)}" data-t="json" ${ph} placeholder="JSON ${esc(s.type || "")} ${hasDef ? esc(JSON.stringify(s.default)) : ""}"></textarea>`;
+    const mark = req.has(k) ? '<span class="req">*</span>' : "";
+    const note = s.description ? `<div class="fd">${esc(s.description)}</div>` : "";
+    if (s.type === "boolean") {
+      return `<div class="field chk"><label><select id="${id}" data-k="${esc(k)}" data-t="bool" style="width:auto"><option value="">(비움)</option><option value="true">true</option><option value="false">false</option></select>
+        ${esc(k)} ${mark}${hasDef ? `<small>기본 ${esc(s.default)}</small>` : ""}</label>${note}</div>`;
+    }
+    return `<div class="field"><label for="${id}">${esc(k)} ${mark}<small>${esc(s.type || "")}</small></label>${ctl}${note}</div>`;
+  }).join("");
+  return fields || '<p class="hint">입력할 인자가 없다.</p>';
+}
+
+function select(name) {
+  selected = name;
+  const t = tools.find((x) => x.name === name);
+  const k = badge(t), warn = k === "need" && !adbOn();
+  $("detail").innerHTML = `<h2>실행</h2><h3>${esc(t.name)}${renderBadge(k)}</h3>
+    <div class="desc">${esc(t.description)}</div>
+    ${warn ? '<p class="hint warn">지금은 디버그 모드를 안 쓰거나 안 붙어 있다. 실행하면 서버가 안내를 돌려준다.</p>' : ""}
+    <form id="form">${renderForm(t)}
+      <div class="row"><button type="submit" class="primary" id="run">실행</button><span class="hint" style="margin:0">실제 기기가 움직인다.</span></div>
+    </form><div id="out"></div>`;
+  $("form").onsubmit = (e) => { e.preventDefault(); run(t); };
+  renderList();
+}
+
+function collect() {
+  const args = {};
+  for (const el of document.querySelectorAll("#form [data-k]")) {
+    const v = el.value.trim(), k = el.dataset.k, ty = el.dataset.t;
+    if (v === "") continue;
+    if (ty === "integer") { if (!/^-?\d+$/.test(v)) throw new Error(k + ": 정수가 아니다"); args[k] = Number(v); }
+    else if (ty === "number") { if (isNaN(Number(v))) throw new Error(k + ": 숫자가 아니다"); args[k] = Number(v); }
+    else if (ty === "bool") args[k] = v === "true";
+    else if (ty === "json") { try { args[k] = JSON.parse(v); } catch (e) { throw new Error(k + ": JSON 이 아니다 (" + e.message + ")"); } }
+    else args[k] = el.value;
+  }
+  return args;
+}
+
+async function run(t) {
+  const out = $("out"), btn = $("run");
+  let args;
+  try { args = collect(); } catch (e) { out.innerHTML = `<p class="warn">${esc(e.message)}</p>`; return; }
+  btn.disabled = true; out.innerHTML = '<p class="hint">실행 중…</p>';
+  const t0 = performance.now();
+  let res, err;
+  try {
+    const r = await fetch("/api/hub/call", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: t.name, arguments: args }) });
+    res = await r.json();
+    if (!r.ok) err = res.detail ? JSON.stringify(res.detail) : "HTTP " + r.status;
+  } catch (e) { err = e.message; }
+  const ms = Math.round(performance.now() - t0);
+  btn.disabled = false;
+  const body = err ? `<pre class="warn">${esc(err)}</pre>` : (res.content || []).map((c) =>
+    c.type === "image" ? `<img alt="결과 이미지" src="data:${esc(c.mimeType || "image/jpeg")};base64,${esc(c.data)}">`
+    : c.type === "text" ? `<pre>${esc(c.text)}</pre>` : `<pre>${esc(JSON.stringify(c))}</pre>`).join("") || "<pre>(빈 결과)</pre>";
+  out.innerHTML = `<p class="hint"><span class="pill ${!err && res.ok ? "on" : "off"}">${!err && res.ok ? "성공" : "실패"}</span>${ms} ms</p>${body}
+    <p class="hint">보낸 arguments</p><pre>${esc(JSON.stringify(args, null, 2))}</pre>`;
+  loadAdb();
+}
+
+function renderAdb() {
+  const p = $("adbPill"), b = $("adbToggle");
+  if (!adb.use) { p.className = "pill off"; p.textContent = "쓰지 않음"; }
+  else if (adb.connected) { p.className = "pill on"; p.textContent = "쓰는 중 · 붙어 있음" + (adb.serial ? " (" + adb.serial + ")" : ""); }
+  else { p.className = "pill off"; p.textContent = "쓰는 중 · 안 붙음" + (adb.error ? ": " + adb.error : ""); }
+  b.textContent = adb.use ? "쓰지 않기" : "쓰기"; b.disabled = false;
+  renderList();
+  if (selected) { const k = badge(tools.find((x) => x.name === selected)); const h = document.querySelector("#detail .hint.warn"); if (h) h.hidden = !(k === "need" && !adbOn()); }
+}
+async function loadAdb() { try { adb = await jget("/api/tv/adb"); renderAdb(); } catch (e) { $("adbPill").textContent = "확인 못 함"; } }
+
+async function toggleAdb() {
+  $("adbToggle").disabled = true;
+  try {
+    const r = await fetch("/api/tv/adb/use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ use: !adb.use }) });
+    adb = await r.json(); renderAdb();
+  } catch (e) { $("adbPill").textContent = "바꾸지 못함: " + e.message; $("adbToggle").disabled = false; }
+}
+
+function renderInfo(i) {
+  const rows = [["대시보드", i.dashboard]];
+  if (i.mcp) rows.push(["MCP", i.mcp]);
+  if (i.tailnet) rows.push(["테일넷 대시보드", i.tailnet.dashboard], ["테일넷 MCP", i.tailnet.mcp]);
+  $("addr").innerHTML = rows.map(([l, u]) => `<span class="hint" style="margin:0">${esc(l)}</span><code>${esc(u)}</code><button class="small" data-copy="${esc(u)}">복사</button>`).join("") +
+    (i.tailnet ? "" : '<span class="hint" style="grid-column:1/-1;margin:0">테일넷 주소는 <code>uv run tvhub.py tailscale</code> 로 열면 나온다.</span>');
+  $("toolCount").textContent = i.tools + "개 도구";
+}
+
+document.addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = "복사됨"; }
+    catch { const r = document.createRange(); r.selectNode(c.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); c.textContent = "선택됨"; }
+    setTimeout(() => (c.textContent = "복사"), 1200);
+    return;
+  }
+  const t = e.target.closest(".tool");
+  if (t) select(t.dataset.name);
+});
+$("q").addEventListener("input", renderList);
+$("adbToggle").addEventListener("click", toggleAdb);
+
+(async () => {
+  try {
+    const [t, i] = await Promise.all([jget("/api/hub/tools"), jget("/api/hub/info").catch(() => null)]);
+    tools = t; renderInfo(i || { dashboard: location.origin, mcp: null, tailnet: null, tools: t.length }); renderList();
+  } catch (e) { $("down").hidden = false; }
+  loadAdb();
+  setInterval(loadAdb, 5000);
+})();
+</script>
+</body>
+</html>

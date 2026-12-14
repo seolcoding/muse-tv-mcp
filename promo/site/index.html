@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffcf6">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="리모컨은 탁자 위에 그대로. 메타 뮤즈로 거실 TV에 유튜브를 틀고, 지금 보는 화면과 시청 시간을 확인하고, 스피커로 라디오까지 듣는 1분 영상입니다.">
+  <title>뮤즈로 TV 켜고, 유튜브 틀기 | Muse TV MCP</title>
+  <meta property="og:title" content="뮤즈로 TV 켜고, 유튜브 틀기 · Muse TV MCP">
+  <meta property="og:description" content="거실 TV에 유튜브 틀기부터 스피커로 점심 알리기까지. 메타 뮤즈와 구글 크롬캐스트를 연결해 봤습니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="@@BASE@@share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="휴대폰의 뮤즈에 요청하면 탁자 위 리모컨을 건드리지 않고 거실 TV에 유튜브가 켜집니다.">
+  <meta name="twitter:card" content="summary_large_image">
+  @@CANONICAL@@
+  <link rel="icon" href="hub.svg">
+  <link rel="preload" href="hub.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="main.css">
+  <script src="player.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#watch">영상으로 건너뛰기</a>
+<div class="daylight">
+  <header class="wrap">
+    <a class="brand" href="#top"><img src="hub.svg" width="32" height="32" alt="">Muse TV MCP</a>
+    <nav aria-label="바로가기">
+      <a class="github" href="https://github.com/seolcoding/muse-tv-mcp">GitHub ↗</a><a href="#chapters">장면 선택</a>
+      <button type="button" id="share" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l2.5-2.5a5.7 5.7 0 0 1 8 8L18 14M14 18l-2.5 2.5a5.7 5.7 0 0 1-8-8L6 10"/></svg><span>링크 복사</span></button>
+    </nav>
+  </header>
+  <main class="hero wrap">
+    <section class="intro" aria-labelledby="headline">
+      <p class="line">Meta Muse <span>×</span> Google Chromecast</p>
+      <h1 id="headline">뮤즈로 TV 켜고,<br><em>유튜브 틀기</em></h1>
+      <p class="summary"><strong>“거실 TV에 유튜브 틀어 줘.”</strong><br>리모컨은 탁자 위에 그대로. 메타 뮤즈에서 보낸 한마디로 TV를 켜고 보고 싶은 영상을 재생해요.</p>
+      <div class="actions">
+        <a class="start" data-at="0" href="film.mp4"><i class="play"></i>처음부터 보기<span>01:00</span></a>
+        <a class="read" href="#transcript">대본 읽기 <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="stage" id="watch" aria-label="우리 집의 AX 홍보 영상" tabindex="-1">
+      <div class="screen">
+        <video preload="none" width="720" height="1280" playsinline controls poster="poster-832.webp" src="film.mp4" aria-label="뮤즈로 TV 제어하기 60초 영상" aria-describedby="caption-note">
+          <track label="한국어" kind="captions" srclang="ko" src="ko.vtt">
+          <a href="film.mp4">MP4로 영상 보기</a>
+        </video>
+        <button class="open" type="button" data-at="0" aria-label="홍보 영상 재생" hidden><b><i class="play"></i></b></button>
+        <div class="failure" hidden>
+          <p role="alert">영상을 불러오지 못했어요.</p>
+          <button type="button" id="retry">다시 시도</button>
+          <a href="film.mp4">MP4로 열기</a><a href="#transcript">대본 읽기</a>
+        </div>
+      </div>
+      <p class="status" id="caption-note" aria-live="polite">AI로 연출한 영상 · 한국어 자막 제공</p>
+    </section>
+    <section id="chapters" aria-labelledby="chapter-title">
+      <div class="jump"><h2 id="chapter-title">장면 바로 보기</h2><span>01:00</span></div>
+      @@CHAPTERS@@
+    </section>
+  </main>
+</div>
+<section id="how" class="wrap">
+  <p class="line">우리 집의 AX</p>
+  <h2>한마디 뒤에 거실에서 일어나는 일</h2>
+  <div class="stories">
+    <article>
+      <img src="tv.webp" width="600" height="374" alt="거실 TV에서 유튜브로 재생 중인 바닷가 영상" loading="lazy">
+      <h3>TV가 먼저 켜져요</h3>
+      <p>집에 둔 맥에서 Muse TV MCP가 뮤즈의 요청을 받아 구글 크롬캐스트로 보냅니다. TV가 HDMI-CEC를 지원하고 이 기능이 켜져 있으면 전원도 켤 수 있어요.</p>
+      <a data-at="10.82" href="film.mp4#t=10.82">연결 과정 보기 <span aria-hidden="true">↗</span></a>
+    </article>
+    <article>
+      <img src="phone.webp" width="600" height="374" alt="뮤즈 대화창에 나타난 LG TV의 해산물 한 상 캡처" loading="lazy">
+      <h3>지금 뭐 보고 있어?</h3>
+      <p>앱이 보내는 영상 제목과 재생 상태를 확인하고, LG TV 화면을 한 장 찍어 볼 수 있어요. 시청 시간은 서버가 켜져 있는 동안 기록한 재생 내역에서 따로 계산합니다.</p>
+      <a data-at="24" href="film.mp4#t=24">화면 캡처 보기 <span aria-hidden="true">↗</span></a>
+    </article>
+    <article>
+      <img src="speaker.webp" width="600" height="374" alt="점심 알림과 클래식 라디오를 들려주는 네스트 오디오" loading="lazy">
+      <h3>점심 알림 뒤엔 다시 라디오</h3>
+      <p>뮤즈에 “스피커로 KBS 클래식FM 틀어 줘”라고 해 보세요. 네스트 오디오가 식구들에게 점심을 알린 뒤에는 듣던 방송으로 돌아와요. 재생과 종료 시간도 예약할 수 있어요.</p>
+      <a data-at="47.68" href="film.mp4#t=47.68">라디오 장면 보기 <span aria-hidden="true">↗</span></a>
+    </article>
+  </div>
+  <div class="notes">
+    <details id="transcript">
+      <summary>영상 대본과 장면 설명 <span>한국어</span></summary>
+      <ol>@@TRANSCRIPT@@</ol>
+    </details>
+    <details>
+      <summary>실제 기기에서 확인한 범위와 출처</summary>
+      <p>설코딩이 만든 독립 프로젝트 Muse TV MCP의 사용 예시입니다. 메타 뮤즈에서 서버 연결과 기기 조회를 확인했고 기기별 제어는 별도로 시험했습니다. TV가 켜지는 시간은 영상에서 짧게 편집했습니다.</p>
+      <p>앱별 기록과 한도 관리에는 Google TV 스틱의 무선 디버깅이 필요합니다. 한도 집계 구간은 스틱 설정에 따라 달라지고 서버가 켜져 있을 때 적용됩니다. 47분과 1시간은 예시입니다.</p>
+      <p>2026년 12월 14일 기준 <a href="https://www.youtube.com/watch?v=acJ3ZbrSXB4" target="_blank" rel="noopener noreferrer">폭간트 이수도 편</a>의 썸네일을 사용하고 영상 장면은 재구성했습니다. <a href="https://apps.apple.com/kr/app/meta-muse/id6760173601" target="_blank" rel="noopener noreferrer">Meta Muse</a> 대화창은 공개 앱 이미지를 참고했습니다. 목소리는 Gemini, 라디오와 배경 연주곡은 Google Lyria로 제작했습니다.</p>
+    </details>
+  </div>
+</section>
+<footer class="wrap"><a href="https://github.com/seolcoding/muse-tv-mcp"><b>Muse TV MCP · GitHub ↗</b></a><a href="#top">맨 위로 ↑</a></footer>
+<div class="notice" role="status"></div>
+</body>
+</html>

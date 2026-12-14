@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패드 시험</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --card: #fffdf9; --ink: #1d1b18; --sub: #6d675e; --line: #e2ddd3;
+    --accent: #0f6b5c; --accent-ink: #fff; --warn: #a2401c; --ok: #0f6b5c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --card: #1f1d1a; --ink: #ece8e0; --sub: #9a9388; --line: #34312c;
+            --accent: #4fc3ad; --accent-ink: #0c211d; --warn: #f0906a; --ok: #4fc3ad; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  header span { color: var(--sub); font-size: 13px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 0 0 12px;
+       text-transform: uppercase; letter-spacing: .08em; }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  dl { display: grid; grid-template-columns: 88px 1fr; gap: 4px 10px; margin: 0; }
+  dt { color: var(--sub); } dd { margin: 0; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row + .row, dl + .row { margin-top: 10px; }
+  input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.small { padding: 3px 10px; font-size: 13px; }
+  button.danger { color: var(--warn); border-color: var(--warn); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--sub); margin-right: 6px; }
+  .pill.on { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  #down { background: var(--warn); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .now { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; overflow-wrap: anywhere; }
+  #p-code { max-width: 110px; font-family: var(--mono); letter-spacing: .2em; }
+  #p-addr { font-family: var(--mono); }
+  .list { max-height: 360px; overflow: auto; margin: 10px 0 0; padding: 0; list-style: none; }
+  .list li { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 5px 0; }
+  .list li:first-child { border-top: 0; }
+  .list .name { flex: 1; min-width: 0; font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
+  .list .time { font: 13px var(--mono); color: var(--sub); }
+  .list li.blocked .name { color: var(--warn); text-decoration: line-through; }
+  #shot { max-width: 100%; max-height: 520px; border: 1px solid var(--line); border-radius: 8px; display: block; margin-top: 10px; }
+  #log { font: 12.5px/1.6 var(--mono); max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  #log li { display: grid; grid-template-columns: 70px 64px 1fr; gap: 8px; border-top: 1px solid var(--line); padding: 3px 0; }
+  #log li:first-child { border-top: 0; }
+  #log .ms { text-align: right; } #log .slow { color: var(--warn); } #log .err { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>패드 시험</h1>
+    <span>ADB 무선 디버깅으로 직접 조작 · 3초마다 상태 갱신 · <a href="/">스피커 화면으로</a> · <a href="/tv">Google TV 화면으로</a> · <a href="/lg">LG TV 화면으로</a></span>
+  </header>
+  <div id="down" hidden>서버가 응답하지 않는다. 터미널에서 <code>uv run server.py</code> 가 돌고 있는지 확인한다.</div>
+
+  <div class="grid">
+    <section>
+      <h2>지금 상태</h2>
+      <div class="now" id="now">–</div>
+      <dl>
+        <dt>화면</dt><dd id="s-screen"></dd>
+        <dt>앞에 있는 앱</dt><dd id="s-app"></dd>
+        <dt>배터리</dt><dd id="s-bat"></dd>
+        <dt>볼륨</dt><dd id="s-vol"></dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>연결</h2>
+      <dl>
+        <dt>ADB</dt><dd id="c-state"></dd>
+        <dt>주소</dt><dd id="c-addr"></dd>
+        <dt>기기</dt><dd id="c-device"></dd>
+      </dl>
+      <div class="row">
+        <input type="text" id="p-addr" placeholder="페어링 IP:포트" aria-label="페어링 창의 IP 와 포트">
+        <input type="text" id="p-code" placeholder="코드" maxlength="6" inputmode="numeric" aria-label="페어링 코드 6자리">
+        <button class="primary" id="p-pair">페어링</button>
+      </div>
+      <div class="row">
+        <button id="p-reconnect">다시 연결</button>
+        <button id="p-discover">네트워크에서 찾기</button>
+      </div>
+      <p class="hint" id="p-hint"></p>
+    </section>
+
+    <section>
+      <h2>화면 · 키</h2>
+      <div class="row">
+        <button class="primary" data-screen="1">화면 켜기</button>
+        <button data-screen="0">화면 끄기</button>
+      </div>
+      <div class="row">
+        <button data-key="BACK">뒤로</button>
+        <button data-key="HOME">홈</button>
+        <button data-key="APP_SWITCH">최근 앱</button>
+        <button data-key="MEDIA_PLAY_PAUSE">재생/일시정지</button>
+      </div>
+      <div class="row">
+        <button data-key="VOLUME_DOWN">볼륨 −</button>
+        <input type="range" id="vol" min="0" max="15" step="1" aria-label="미디어 볼륨">
+        <button data-key="VOLUME_UP">볼륨 +</button>
+      </div>
+      <p class="hint">화면 끄기는 전원 버튼을 누른 것과 같다. 패드에 잠금이 걸려 있으면 그대로 잠긴다.</p>
+    </section>
+
+    <section>
+      <h2>열기 · 알림 · 글자</h2>
+      <div class="row">
+        <input type="text" id="open-url" placeholder="열 주소 (https://…)" aria-label="열 주소">
+        <button id="open-go">열기</button>
+      </div>
+      <div class="row">
+        <input type="text" id="note-text" placeholder="패드에 띄울 알림 문구" aria-label="알림 문구">
+        <button id="note-go">알림</button>
+      </div>
+      <div class="row">
+        <input type="text" id="type-text" placeholder="입력 칸에 넣을 글자 (영문·숫자)" aria-label="보낼 글자">
+        <button id="type-go">입력</button>
+      </div>
+      <p class="hint">글자 입력은 영문과 숫자만 된다. 한글은 ADB 로 넣을 수 없다.</p>
+    </section>
+
+    <section class="wide">
+      <h2>앱<small>차단하면 아이콘이 회색이 되고 열리지 않는다. 데이터는 그대로다</small></h2>
+      <div class="row">
+        <input type="text" id="app-filter" placeholder="패키지 이름으로 거르기" aria-label="앱 거르기">
+        <button id="app-reload">목록 새로 받기</button>
+      </div>
+      <ul class="list" id="apps"><li><span class="name" style="color:var(--sub)">연결되면 목록을 받는다.</span></li></ul>
+    </section>
+
+    <section>
+      <h2>오늘 사용 시간<small>안드로이드가 센 값</small></h2>
+      <div class="row"><button id="usage-reload">새로 받기</button></div>
+      <ul class="list" id="usage"><li><span class="name" style="color:var(--sub)">아직 받지 않았다.</span></li></ul>
+    </section>
+
+    <section>
+      <h2>화면 캡처</h2>
+      <div class="row"><button id="shot-go">지금 화면 찍기</button></div>
+      <img id="shot" alt="패드 화면 캡처" hidden>
+    </section>
+
+    <section class="wide">
+      <h2>보낸 명령<small>2초를 넘기면 색이 바뀐다</small></h2>
+      <ul id="log"><li><span></span><span></span><span style="color:var(--sub)">아직 보낸 명령이 없다.</span></li></ul>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pad = null, apps = [], logEmpty = true, appsLoaded = false, volBusy = false;
+
+async function api(path, body, label) {
+  const t = performance.now();
+  let ok = true, detail = "";
+  try {
+    const r = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { ok = false; detail = data.detail || r.status; }
+    $("down").hidden = true;
+    if (label) log(label, performance.now() - t, ok, detail);
+    return ok ? data : null;
+  } catch (e) {
+    $("down").hidden = false;
+    if (label) log(label, performance.now() - t, false, "서버가 응답하지 않는다");
+    return null;
+  }
+}
+
+function log(label, ms, ok, detail) {
+  const ul = $("log");
+  if (logEmpty) { ul.innerHTML = ""; logEmpty = false; }
+  const li = document.createElement("li");
+  const time = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+  [time, Math.round(ms) + " ms", ok ? label : label + " 실패: " + detail].forEach((text, i) => {
+    const s = document.createElement("span");
+    s.textContent = text;
+    if (i === 1) s.className = "ms" + (ms > 2000 ? " slow" : "");
+    if (i === 2 && !ok) s.className = "err";
+    li.appendChild(s);
+  });
+  ul.prepend(li);
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pill(box, text, on) { box.innerHTML = ""; box.appendChild(el("span", "pill " + (on ? "on" : "off"), text)); }
+const dur = (s) => s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분` : s >= 60 ? `${Math.floor(s / 60)}분` : `${s}초`;
+
+function render() {
+  const ok = pad && pad.state === "연결됨";
+  pill($("c-state"), pad ? pad.state : "–", ok);
+  $("c-addr").textContent = (pad && pad.addr) || "–";
+  const dv = pad && pad.device && pad.device.model ? pad.device : null;
+  $("c-device").textContent = dv ? `${dv.manufacturer} ${dv.model} · Android ${dv.android}` + (pad.serial ? ` · ${pad.serial}` : "") : "–";
+  $("p-hint").textContent = pad ? ({
+    "기기 모름": "패드의 개발자 옵션 → 무선 디버깅 → 「페어링 코드로 기기 페어링」에 뜬 IP:포트와 코드를 넣는다. 한 번만 하면 된다.",
+    "페어링 필요": "이 맥이 패드에 등록돼 있지 않다. 패드의 무선 디버깅 화면에서 페어링 코드를 다시 받아 넣는다.",
+    "연결 안 됨": "패드가 꺼져 있거나 무선 디버깅이 꺼졌다. 30초마다 알아서 다시 찾는다. " + (pad.error || ""),
+    "연결됨": "재부팅으로 포트가 바뀌어도 일련번호로 다시 찾아 붙는다.",
+  }[pad.state] || "") : "";
+  document.querySelectorAll("[data-screen], [data-key], #vol, #open-go, #note-go, #type-go, #app-reload, #usage-reload, #shot-go")
+    .forEach((b) => b.disabled = !ok);
+  $("s-screen").textContent = !ok || pad.awake == null ? "–" : (pad.awake ? "켜짐" : "꺼짐") + (pad.locked ? " · 잠금 화면" : "");
+  $("s-app").textContent = (ok && pad.app) || "–";
+  $("s-bat").textContent = ok && pad.battery != null ? `${pad.battery}%` + (pad.charging ? " · 충전 중" : "") : "–";
+  $("s-vol").textContent = ok && pad.volume ? `${pad.volume.level} / ${pad.volume.max}` : "–";
+  if (ok && pad.volume && !volBusy) { $("vol").max = pad.volume.max; $("vol").value = pad.volume.level; }
+  $("now").textContent = !ok ? "–" : pad.awake === false ? "화면 꺼짐" : pad.locked ? "잠금 화면" : (pad.app || "–");
+  if (ok && !appsLoaded) { appsLoaded = true; loadApps(); loadUsage(); }
+}
+
+async function refresh() {
+  const p = await api("/api/pad");
+  if (p) pad = p;
+  render();
+}
+const soon = () => setTimeout(refresh, 500);
+
+function renderApps() {
+  const q = $("app-filter").value.trim().toLowerCase();
+  const ul = $("apps");
+  ul.innerHTML = "";
+  apps.filter((a) => !q || a.package.toLowerCase().includes(q)).forEach((a) => {
+    const li = el("li", a.blocked ? "blocked" : "");
+    li.appendChild(el("span", "name", a.package));
+    if (!a.user) li.appendChild(el("span", "pill", "기본 앱"));
+    if (a.disabled) li.appendChild(el("span", "pill off", "사용 중지"));
+    const btn = (text, cls, fn) => { const b = el("button", "small " + cls, text); b.onclick = fn; li.appendChild(b); };
+    btn("열기", "", async () => { await api("/api/pad/app/start", { package: a.package }, "앱 열기 " + a.package); soon(); });
+    btn("종료", "", async () => { await api("/api/pad/app/stop", { package: a.package }, "앱 종료 " + a.package); soon(); });
+    btn(a.blocked ? "차단 풀기" : "차단", a.blocked ? "primary" : "danger", async () => {
+      const r = await api("/api/pad/app/block", { package: a.package, blocked: !a.blocked }, (a.blocked ? "차단 풀기 " : "차단 ") + a.package);
+      if (r) { a.blocked = r.blocked; renderApps(); }
+      soon();
+    });
+    ul.appendChild(li);
+  });
+  if (!ul.children.length) ul.appendChild(el("li")).appendChild(el("span", "name", "맞는 앱이 없다."));
+}
+async function loadApps() {
+  const r = await api("/api/pad/apps", undefined, "앱 목록");
+  if (r) { apps = r; renderApps(); }
+}
+async function loadUsage() {
+  const r = await api("/api/pad/usage", undefined, "사용 시간");
+  if (!r) return;
+  const ul = $("usage");
+  ul.innerHTML = "";
+  r.slice(0, 30).forEach((u) => {
+    const li = el("li");
+    li.appendChild(el("span", "name", u.package));
+    li.appendChild(el("span", "time", dur(u.seconds)));
+    ul.appendChild(li);
+  });
+  if (!r.length) ul.appendChild(el("li")).appendChild(el("span", "name", "오늘 기록이 없다."));
+}
+
+$("p-pair").onclick = async () => {
+  const d = await api("/api/pad/pair", { addr: $("p-addr").value.trim() || null, code: $("p-code").value.trim() }, "페어링");
+  $("p-code").value = "";
+  if (d) { pad = d; render(); }
+};
+$("p-code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("p-pair").click(); });
+$("p-reconnect").onclick = async () => { const d = await api("/api/pad/connect", {}, "다시 연결"); if (d) { pad = d; render(); } };
+$("p-discover").onclick = async () => {
+  const d = await api("/api/pad/discover", undefined, "네트워크에서 찾기");
+  if (!d) return;
+  const show = (s) => `${s.name} ${s.host}:${s.port}`;
+  log("접속 대기: " + (d.connect.map(show).join(", ") || "없음"), 0, true);
+  log("페어링 대기: " + (d.pairing.map(show).join(", ") || "없음"), 0, true);
+  if (d.pairing.length === 1) $("p-addr").value = `${d.pairing[0].host}:${d.pairing[0].port}`;
+};
+document.querySelectorAll("[data-screen]").forEach((b) => b.onclick = async () => {
+  await api("/api/pad/screen", { on: b.dataset.screen === "1" }, b.textContent); soon();
+});
+document.querySelectorAll("[data-key]").forEach((b) => b.onclick = async () => {
+  await api("/api/pad/key", { key: b.dataset.key }, "키 " + b.textContent); soon();
+});
+$("vol").addEventListener("input", () => { volBusy = true; });
+$("vol").addEventListener("change", async () => {
+  await api("/api/pad/volume", { level: +$("vol").value }, "볼륨 " + $("vol").value);
+  volBusy = false; soon();
+});
+$("open-go").onclick = async () => {
+  const url = $("open-url").value.trim();
+  if (!url) return $("open-url").focus();
+  await api("/api/pad/open", { url }, "열기 " + url); soon();
+};
+$("note-go").onclick = () => {
+  const text = $("note-text").value.trim();
+  if (!text) return $("note-text").focus();
+  api("/api/pad/notify", { text }, "알림");
+};
+$("type-go").onclick = () => api("/api/pad/text", { text: $("type-text").value }, "글자 입력");
+[["open-url", "open-go"], ["note-text", "note-go"], ["type-text", "type-go"]].forEach(([i, b]) =>
+  $(i).addEventListener("keydown", (e) => { if (e.key === "Enter") $(b).click(); }));
+$("app-filter").addEventListener("input", renderApps);
+$("app-reload").onclick = loadApps;
+$("usage-reload").onclick = loadUsage;
+$("shot-go").onclick = () => {
+  const t = performance.now(), img = $("shot");
+  img.onload = () => { img.hidden = false; log("화면 캡처", performance.now() - t, true); };
+  img.onerror = () => log("화면 캡처", performance.now() - t, false, "받지 못했다");
+  img.src = "/api/pad/shot.png?t=" + Date.now();
+};
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
